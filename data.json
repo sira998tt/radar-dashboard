@@ -1,17 +1,17 @@
 {
-  "last_update": "29/11/2026 12:44:37",
+  "last_update": "29/11/2026 12:48:14",
   "archive_base_url": "https://strengths-warcraft-dallas-foto.trycloudflare.com",
   "recent_events": [
+    "🔴 หาดใหญ่ (HQ Loop) เริ่มค้าง (12:24 น.)",
+    "🔴 หาดใหญ่ (Loop) เริ่มค้าง (12:24 น.)",
+    "🔴 หาดใหญ่ (HQ) เริ่มค้าง (12:24 น.)",
+    "🔴 หาดใหญ่ เริ่มค้าง (12:24 น.)",
     "🟡 หาดใหญ่ (HQ) ผิดปกติ ตรวจไม่พบกลุ่มฝน (11:54 น.)",
     "🟢 หาดใหญ่ (HQ) พบกลุ่มฝนปกติแล้ว (11:13 น.)",
     "🟢 หาดใหญ่ (HQ Loop) กลับมาปกติ (10:09 น.)",
     "🟢 หาดใหญ่ (Loop) กลับมาปกติ (10:09 น.)",
     "🟢 หาดใหญ่ (HQ) กลับมาปกติ (10:09 น.)",
-    "🟢 หาดใหญ่ กลับมาปกติ (10:09 น.)",
-    "🔴 หาดใหญ่ (HQ Loop) เริ่มค้าง (09:39 น.)",
-    "🔴 หาดใหญ่ (Loop) เริ่มค้าง (09:39 น.)",
-    "🔴 หาดใหญ่ (HQ) เริ่มค้าง (09:39 น.)",
-    "🔴 หาดใหญ่ เริ่มค้าง (09:39 น.)"
+    "🟢 หาดใหญ่ กลับมาปกติ (10:09 น.)"
   ],
   "stations": [
     {
@@ -21,7 +21,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 10
     },
     {
       "id": "STP_HQ",
@@ -30,7 +30,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "STP_LOOP",
@@ -39,7 +39,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stploop.gif",
-      "delay_mins": 6
+      "delay_mins": 10
     },
     {
       "id": "STP_HQ_LOOP",
@@ -48,7 +48,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "NRT",
@@ -57,7 +57,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
-      "delay_mins": 4971
+      "delay_mins": 4974
     },
     {
       "id": "NRT_HQ",
@@ -66,7 +66,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_HQ_latest.jpg",
-      "delay_mins": 4967
+      "delay_mins": 4971
     },
     {
       "id": "NRT_LOOP",
@@ -75,7 +75,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
-      "delay_mins": 4971
+      "delay_mins": 4974
     },
     {
       "id": "NRT_HQ_LOOP",
@@ -84,43 +84,43 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtHQloop.gif",
-      "delay_mins": 4967
+      "delay_mins": 4971
     },
     {
       "id": "HYI",
       "archive_id": "HYI",
       "name": "หาดใหญ่",
-      "status": "warning",
-      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (สุราษฎร์ธานี (HQ), สทิงพระ (HQ)) และ สถานี AWS ในพื้นที่พบฝนตกจริง (โปรดตรวจสอบ)",
+      "status": "offline",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_latest.jpg",
-      "delay_mins": 20
+      "delay_mins": 23
     },
     {
       "id": "HYI_HQ",
       "archive_id": "HYI_HQ",
       "name": "หาดใหญ่ (HQ)",
-      "status": "warning",
-      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (สุราษฎร์ธานี (HQ), สทิงพระ (HQ)) และ สถานี AWS ในพื้นที่พบฝนตกจริง (โปรดตรวจสอบ)",
+      "status": "offline",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_HQ_latest.jpg",
-      "delay_mins": 20
+      "delay_mins": 23
     },
     {
       "id": "HYI_LOOP",
       "archive_id": "HYI",
       "name": "หาดใหญ่ (Loop)",
-      "status": "warning",
-      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (สุราษฎร์ธานี (HQ), สทิงพระ (HQ)) และ สถานี AWS ในพื้นที่พบฝนตกจริง (โปรดตรวจสอบ)",
+      "status": "offline",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiLoop.gif",
-      "delay_mins": 20
+      "delay_mins": 23
     },
     {
       "id": "HYI_HQ_LOOP",
       "archive_id": "HYI_HQ",
       "name": "หาดใหญ่ (HQ Loop)",
-      "status": "warning",
-      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (สุราษฎร์ธานี (HQ), สทิงพระ (HQ)) และ สถานี AWS ในพื้นที่พบฝนตกจริง (โปรดตรวจสอบ)",
+      "status": "offline",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiHQloop.gif",
-      "delay_mins": 20
+      "delay_mins": 23
     },
     {
       "id": "SRT",
@@ -129,7 +129,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_latest.png",
-      "delay_mins": 6
+      "delay_mins": 10
     },
     {
       "id": "SRT_HQ",
@@ -138,7 +138,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_HQ_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 10
     },
     {
       "id": "SRT_LOOP",
@@ -147,7 +147,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtloop.gif",
-      "delay_mins": 6
+      "delay_mins": 10
     },
     {
       "id": "SRT_HQ_LOOP",
@@ -156,7 +156,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtHQloop.gif",
-      "delay_mins": 6
+      "delay_mins": 10
     },
     {
       "id": "CMP",
@@ -165,7 +165,7 @@
       "status": "maintenance",
       "warning_detail": "กำลังซ่อมบำรุง • พักแจ้งเตือนถึง 23/12 10:52 น. (ยกเลิกอัตโนมัติเมื่อภาพปกติ)",
       "url": "https://weather.tmd.go.th/cmp/cmp240_latest.jpg",
-      "delay_mins": 11466
+      "delay_mins": 11469
     },
     {
       "id": "CMP_HQ",
@@ -174,7 +174,7 @@
       "status": "maintenance",
       "warning_detail": "กำลังซ่อมบำรุง • พักแจ้งเตือนถึง 23/12 10:52 น. (ยกเลิกอัตโนมัติเมื่อภาพปกติ)",
       "url": "https://weather.tmd.go.th/cmp/cmp240_HQ_latest.jpg",
-      "delay_mins": 11466
+      "delay_mins": 11469
     },
     {
       "id": "CMP_LOOP",
@@ -183,7 +183,7 @@
       "status": "maintenance",
       "warning_detail": "กำลังซ่อมบำรุง • พักแจ้งเตือนถึง 23/12 10:52 น. (ยกเลิกอัตโนมัติเมื่อภาพปกติ)",
       "url": "https://weather.tmd.go.th/cmp/cmpLoop.gif",
-      "delay_mins": 11466
+      "delay_mins": 11469
     },
     {
       "id": "CMP_HQ_LOOP",
@@ -192,7 +192,7 @@
       "status": "maintenance",
       "warning_detail": "กำลังซ่อมบำรุง • พักแจ้งเตือนถึง 23/12 10:52 น. (ยกเลิกอัตโนมัติเมื่อภาพปกติ)",
       "url": "https://weather.tmd.go.th/cmp/cmpHQloop.gif",
-      "delay_mins": 11466
+      "delay_mins": 11469
     }
   ]
 }
