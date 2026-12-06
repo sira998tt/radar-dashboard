@@ -294,11 +294,36 @@
 
     <script>
         const toggleBtn = document.getElementById('themeToggle');
-        if (localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); toggleBtn.innerText = '☀️'; }
+
+        function applyRadarTheme(theme, notifyParent = false) {
+            const isDark = theme === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            toggleBtn.innerText = isDark ? '☀️' : '🌙';
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+
+            // แจ้งหน้าหลัก (map.html) ให้เปลี่ยนสีแถบเมนูด้านล่างและหน้า AWS ตามทันที
+            if (notifyParent && window.parent !== window) {
+                window.parent.postMessage({ type: 'THEME_CHANGED', theme: isDark ? 'dark' : 'light' }, '*');
+            }
+        }
+
+        // โหลดธีมเริ่มต้น (ให้ความสำคัญกับ ?theme= ที่หน้าหลักส่งมาก่อน ถ้าไม่มีค่อยใช้ localStorage)
+        const urlTheme = new URLSearchParams(window.location.search).get('theme');
+        const initialTheme = (urlTheme === 'dark' || urlTheme === 'light')
+            ? urlTheme
+            : (localStorage.getItem('theme') || 'light');
+        applyRadarTheme(initialTheme, false);
+
         toggleBtn.addEventListener('click', () => {
-            document.body.classList.toggle('dark-mode');
-            if (document.body.classList.contains('dark-mode')) { localStorage.setItem('theme', 'dark'); toggleBtn.innerText = '☀️'; } 
-            else { localStorage.setItem('theme', 'light'); toggleBtn.innerText = '🌙'; }
+            const nextTheme = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+            applyRadarTheme(nextTheme, true);
+        });
+
+        // รับคำสั่งเปลี่ยนธีมจากหน้าหลัก (map.html)
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                applyRadarTheme(event.data.theme, false);
+            }
         });
 
         // -----------------------------------------
