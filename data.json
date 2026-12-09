@@ -1,5 +1,5 @@
 {
-  "last_update": "09/12/2026 17:29:13",
+  "last_update": "09/12/2026 17:45:44",
   "archive_base_url": "https://places-enabled-pulse-ripe.trycloudflare.com",
   "recent_events": [
     "🟢 ชุมพร กลับมาปกติ (ยกเลิก Mute อัตโนมัติ 14:00 น.)",
@@ -57,7 +57,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "NRT_HQ",
@@ -66,7 +66,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_HQ_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "NRT_LOOP",
@@ -75,7 +75,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "NRT_HQ_LOOP",
@@ -84,7 +84,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtHQloop.gif",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "HYI",
