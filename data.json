@@ -1,17 +1,17 @@
 {
-  "last_update": "10/12/2026 08:02:55",
+  "last_update": "10/12/2026 08:19:29",
   "archive_base_url": "https://photographs-por-relocation-reprint.trycloudflare.com",
   "recent_events": [
+    "🔴 นราธิวาส (HQ Loop) เริ่มค้าง (07:56 น.)",
+    "🔴 นราธิวาส (Loop) เริ่มค้าง (07:56 น.)",
+    "🔴 นราธิวาส (HQ) เริ่มค้าง (07:56 น.)",
+    "🔴 นราธิวาส เริ่มค้าง (07:56 น.)",
     "🟢 ชุมพร กลับมาปกติ (ยกเลิก Mute อัตโนมัติ 14:00 น.)",
     "🟢 ชุมพร (HQ) พบกลุ่มฝนปกติแล้ว (14:00 น.)",
     "🟢 ชุมพร (HQ Loop) กลับมาปกติ (13:53 น.)",
     "🟢 ชุมพร (Loop) กลับมาปกติ (13:53 น.)",
     "🟢 ชุมพร (HQ) กลับมาปกติ (13:53 น.)",
-    "🟢 ชุมพร กลับมาปกติ (13:53 น.)",
-    "🟢 นราธิวาส (HQ Loop) กลับมาปกติ (08:39 น.)",
-    "🟢 นราธิวาส (Loop) กลับมาปกติ (08:39 น.)",
-    "🟢 นราธิวาส (HQ) กลับมาปกติ (08:39 น.)",
-    "🟢 นราธิวาส กลับมาปกติ (08:39 น.)"
+    "🟢 ชุมพร กลับมาปกติ (13:53 น.)"
   ],
   "stations": [
     {
@@ -54,37 +54,37 @@
       "id": "NRT",
       "archive_id": "NRT",
       "name": "นราธิวาส",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 22
     },
     {
       "id": "NRT_HQ",
       "archive_id": "NRT_HQ",
       "name": "นราธิวาส (HQ)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_HQ_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 22
     },
     {
       "id": "NRT_LOOP",
       "archive_id": "NRT",
       "name": "นราธิวาส (Loop)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
-      "delay_mins": 6
+      "delay_mins": 22
     },
     {
       "id": "NRT_HQ_LOOP",
       "archive_id": "NRT_HQ",
       "name": "นราธิวาส (HQ Loop)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtHQloop.gif",
-      "delay_mins": 6
+      "delay_mins": 22
     },
     {
       "id": "HYI",
@@ -165,7 +165,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmp240_latest.jpg",
-      "delay_mins": 9
+      "delay_mins": 13
     },
     {
       "id": "CMP_HQ",
