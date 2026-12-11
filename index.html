@@ -186,6 +186,58 @@
         .p-btn.primary { background: #8e44ad; color: #fff; border-color: #8e44ad; }
         .p-btn:hover { filter: brightness(0.93); }
 
+        .st-link.clutter-btn { background-color: #d35400; flex: 0 0 auto; padding: 8px 11px; }
+        .st-link.clutter-btn:hover { background-color: #ba4a00; }
+
+        /* 📡 หน้าต่าง Modal วิเคราะห์ Clutter + AI */
+        .clutter-modal-box { max-width: 880px; }
+        .clutter-toolbar {
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+            background: var(--bg-color); padding: 10px 12px; border-radius: 10px;
+        }
+        .clutter-toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .clutter-toolbar select, .clutter-toolbar input {
+            padding: 7px 10px; border-radius: 8px; border: 1px solid var(--bar-bg);
+            background: var(--card-bg); color: var(--text-main); font-size: 13px; font-family: inherit;
+        }
+        .clutter-pin-input { width: 115px; display: none; }
+        .p-btn.clutter-run { background: #d35400; color: #fff; border-color: #d35400; }
+        .p-btn.clutter-run:disabled { opacity: 0.6; cursor: not-allowed; }
+        .clutter-status-bar {
+            display: none; padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: bold;
+            background: rgba(52, 152, 219, 0.14); border: 1px solid rgba(52, 152, 219, 0.45); color: var(--text-main);
+        }
+        .clutter-status-bar.error {
+            background: rgba(231, 76, 60, 0.15); border-color: rgba(231, 76, 60, 0.5); color: #e74c3c;
+        }
+        .clutter-meta-row {
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+            font-size: 12.5px; color: var(--text-muted);
+        }
+        .clutter-viewport {
+            position: relative; width: 100%; background: #0d1117; border-radius: 10px;
+            min-height: 280px; max-height: 55vh; display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .clutter-viewport img {
+            max-width: 100%; max-height: 55vh; object-fit: contain; cursor: zoom-in;
+        }
+        .clutter-ai-card {
+            background: var(--event-bg); border-left: 4px solid #3498db; border-radius: 10px;
+            padding: 12px 15px; font-size: 13.5px; line-height: 1.65;
+        }
+        .clutter-ai-title {
+            font-weight: bold; font-size: 14.5px; margin-bottom: 6px; color: var(--border-default);
+        }
+        .clutter-ai-body { white-space: pre-wrap; word-break: break-word; }
+        .clutter-az-details {
+            background: var(--bg-color); border: 1px solid var(--bar-bg); border-radius: 10px; padding: 8px 12px;
+        }
+        .clutter-az-details summary { cursor: pointer; font-weight: bold; font-size: 13px; }
+        .clutter-az-pre {
+            margin: 8px 0 0 0; font-family: Consolas, monospace; font-size: 12px;
+            white-space: pre-wrap; overflow-x: auto; color: var(--text-main);
+        }
+
         @media (max-width: 600px) {
             body { padding: 15px; }
             h2 { font-size: 19px; margin-top: 45px; }
@@ -204,6 +256,7 @@
     <button id="ackBtn">🛑 ปิดเสียงเตือน (รับทราบ)</button>
 
     <div class="top-controls">
+        <button class="control-btn" id="clutterOpenBtn" title="วิเคราะห์สัญญาณรบกวน Clutter & AI" onclick="openClutterModal('STP_HQ')">📡 Clutter AI</button>
         <button class="control-btn" id="tvToggle" title="เปิดโหมดเต็มจอสำหรับทีวี">📺 โหมดทีวี</button>
         <button class="control-btn" id="viewToggle" title="สลับมุมมองแผนที่/การ์ด">🗺️ แผนที่</button>
         <button class="control-btn" id="soundToggle" title="สลับโหมดแจ้งเตือน (ปิด / เฉพาะภาพค้าง / ทั้งหมด)">🔕 ปิดเสียง</button>
@@ -289,6 +342,65 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 📡 หน้าต่าง Modal สำหรับดูและสั่งวิเคราะห์ Clutter & Interference Map + AI -->
+    <div class="modal-overlay" id="clutterModal">
+        <div class="modal-box clutter-modal-box">
+            <div class="modal-header">
+                <h3>📡 วิเคราะห์ Clutter &amp; สัญญาณรบกวน (AI)</h3>
+                <button class="modal-close" onclick="closeClutterModal()">✕</button>
+            </div>
+
+            <div class="clutter-toolbar">
+                <div class="clutter-toolbar-group">
+                    <label style="font-size:13px; font-weight:bold;">📡 สถานี:</label>
+                    <select id="clutterStationSelect" onchange="loadLatestClutterReport()">
+                        <option value="STP_HQ">สทิงพระ (HQ)</option>
+                        <option value="HYI_HQ">หาดใหญ่ (HQ)</option>
+                        <option value="NRT_HQ">นราธิวาส (HQ)</option>
+                        <option value="SRT_HQ">สุราษฎร์ธานี (HQ)</option>
+                        <option value="CMP_HQ">ชุมพร (HQ)</option>
+                    </select>
+
+                    <label style="font-size:13px; font-weight:bold;">📅 ย้อนหลัง:</label>
+                    <select id="clutterDaysSelect">
+                        <option value="7">7 วัน</option>
+                        <option value="14" selected>14 วัน</option>
+                        <option value="30">30 วัน</option>
+                    </select>
+                </div>
+
+                <div class="clutter-toolbar-group">
+                    <input type="password" id="clutterPinInput" class="clutter-pin-input" placeholder="รหัส PIN ช่าง" autocomplete="off" />
+                    <button type="button" class="p-btn clutter-run" id="clutterRunBtn" onclick="triggerClutterAnalysis()">🚀 สั่งวิเคราะห์ใหม่</button>
+                </div>
+            </div>
+
+            <div class="clutter-status-bar" id="clutterStatusBar"></div>
+
+            <div class="clutter-meta-row">
+                <span id="clutterMetaText">เลือกสถานีเพื่อดูผลวิเคราะห์ล่าสุด</span>
+                <div style="display:flex; gap:6px;">
+                    <a id="clutterOpenFullBtn" href="#" target="_blank" class="p-btn" style="text-decoration:none; display:none;">🔍 ภาพเต็ม</a>
+                    <a id="clutterDownloadBtn" href="#" download class="p-btn" style="text-decoration:none; display:none;">📥 ดาวน์โหลด</a>
+                </div>
+            </div>
+
+            <div class="clutter-viewport">
+                <img id="clutterHeatmapImg" src="" alt="Clutter Heatmap" onclick="if(this.dataset.fullUrl) window.open(this.dataset.fullUrl, '_blank')" />
+            </div>
+
+            <div class="clutter-ai-card" id="clutterAiCard" style="display:none;">
+                <div class="clutter-ai-title">🤖 บทวิเคราะห์เชิงช่าง (Gemini AI)</div>
+                <div class="clutter-ai-body" id="clutterAiBody"></div>
+            </div>
+
+            <details class="clutter-az-details" id="clutterAzDetails" style="display:none;">
+                <summary>📋 ดูตารางสรุปรายองศา (Azimuth Report)</summary>
+                <pre class="clutter-az-pre" id="clutterAzPre"></pre>
+            </details>
         </div>
     </div>
 
@@ -757,6 +869,249 @@
         }
 
         // -----------------------------------------
+        // 📡 ระบบดูและสั่งวิเคราะห์ Clutter Map + Gemini AI จากหน้าเว็บ
+        // -----------------------------------------
+        let clutterPollTimer = null;
+        let clutterPinRequired = false;
+
+        function setClutterStatus(msg, isError = false) {
+            const bar = document.getElementById('clutterStatusBar');
+            if (!msg) {
+                bar.style.display = 'none';
+                bar.textContent = '';
+                bar.classList.remove('error');
+                return;
+            }
+            bar.style.display = 'block';
+            bar.textContent = msg;
+            bar.classList.toggle('error', isError);
+        }
+
+        function setClutterPlaceholder(msg) {
+            const imgEl = document.getElementById('clutterHeatmapImg');
+            const svgStr = `<svg xmlns='http://www.w3.org/2000/svg' width='680' height='320'><rect width='100%' height='100%' fill='#0d1117'/><text x='50%' y='50%' fill='#9aa4b2' font-size='16' font-family='Tahoma, sans-serif' text-anchor='middle'>${msg}</text></svg>`;
+            imgEl.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+            imgEl.dataset.fullUrl = '';
+            document.getElementById('clutterOpenFullBtn').style.display = 'none';
+            document.getElementById('clutterDownloadBtn').style.display = 'none';
+        }
+
+        function stopClutterPolling() {
+            if (clutterPollTimer) {
+                clearInterval(clutterPollTimer);
+                clutterPollTimer = null;
+            }
+        }
+
+        async function openClutterModal(stationCode) {
+            stopClutterPolling();
+            const sel = document.getElementById('clutterStationSelect');
+            if (stationCode && Array.from(sel.options).some(o => o.value === stationCode)) {
+                sel.value = stationCode;
+            }
+            const savedPin = localStorage.getItem('radarAdminPin') || '';
+            document.getElementById('clutterPinInput').value = savedPin;
+            document.getElementById('clutterModal').classList.add('active');
+            await loadLatestClutterReport();
+        }
+
+        function closeClutterModal() {
+            stopClutterPolling();
+            document.getElementById('clutterModal').classList.remove('active');
+        }
+
+        function updateClutterJobUI(job) {
+            const runBtn = document.getElementById('clutterRunBtn');
+            const pinInput = document.getElementById('clutterPinInput');
+            if (typeof job?.pin_required === 'boolean') {
+                clutterPinRequired = job.pin_required;
+            }
+            pinInput.style.display = clutterPinRequired ? 'inline-block' : 'none';
+
+            if (job && job.running) {
+                runBtn.disabled = true;
+                runBtn.textContent = '⏳ กำลังวิเคราะห์...';
+                setClutterStatus(`⏳ กำลังวิเคราะห์ Clutter Map ของ ${job.station_name || job.station} (ย้อนหลัง ${job.days} วัน)... โปรดรอสักครู่ (30-50 วินาที)`);
+            } else {
+                runBtn.disabled = false;
+                runBtn.textContent = '🚀 สั่งวิเคราะห์ใหม่';
+            }
+        }
+
+        async function loadLatestClutterReport(retried = false) {
+            let baseUrl = getEffectiveArchiveBaseUrl();
+            const stn = document.getElementById('clutterStationSelect').value;
+            setClutterStatus('');
+            document.getElementById('clutterMetaText').textContent = 'กำลังโหลดผลวิเคราะห์ล่าสุด...';
+
+            if (!baseUrl) {
+                const ok = await verifyArchiveConnection("");
+                baseUrl = getEffectiveArchiveBaseUrl();
+                if (!ok || !baseUrl) {
+                    setClutterPlaceholder('⚠️ ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์คลังภาพได้ในขณะนี้');
+                    document.getElementById('clutterMetaText').textContent = 'รอการเชื่อมต่อ Cloudflare Tunnel';
+                    return;
+                }
+            }
+
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 7000);
+                const res = await fetch(`${baseUrl}/api/clutter/latest?station=${encodeURIComponent(stn)}&t=${Date.now()}`, { signal: controller.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                if (!res.ok) throw new Error('API Error');
+                const data = await res.json();
+
+                clutterPinRequired = Boolean(data.pin_required);
+                updateClutterJobUI(data.job || {});
+
+                if (data.job && data.job.running) {
+                    startClutterPolling(baseUrl);
+                } else if (data.job && data.job.error && data.job.station === stn) {
+                    setClutterStatus(`❌ การวิเคราะห์ล่าสุดไม่สำเร็จ: ${data.job.error}`, true);
+                }
+
+                if (!data.has_report || !data.report) {
+                    setClutterPlaceholder('ยังไม่มีผลวิเคราะห์ของสถานีนี้ กดปุ่ม "🚀 สั่งวิเคราะห์ใหม่" ด้านบนได้เลย');
+                    document.getElementById('clutterMetaText').textContent = `สถานี ${stn} • ยังไม่มีประวัติการวิเคราะห์`;
+                    document.getElementById('clutterAiCard').style.display = 'none';
+                    document.getElementById('clutterAzDetails').style.display = 'none';
+                    return;
+                }
+
+                const rep = data.report;
+                const fullImgUrl = `${baseUrl}${rep.heatmap_url}&t=${Date.now()}`;
+                const imgEl = document.getElementById('clutterHeatmapImg');
+                imgEl.src = fullImgUrl;
+                imgEl.dataset.fullUrl = fullImgUrl;
+
+                const openBtn = document.getElementById('clutterOpenFullBtn');
+                const dlBtn = document.getElementById('clutterDownloadBtn');
+                openBtn.href = fullImgUrl;
+                dlBtn.href = fullImgUrl;
+                dlBtn.download = rep.heatmap_file || `${stn}_clutter.png`;
+                openBtn.style.display = 'inline-block';
+                dlBtn.style.display = 'inline-block';
+
+                const srcLabel = rep.source === 'telegram' ? 'Telegram' : (rep.source === 'web' ? 'หน้าเว็บ' : 'คลังภาพ');
+                document.getElementById('clutterMetaText').textContent =
+                    `🕒 อัปเดตล่าสุด: ${rep.updated_at || '-'} | ช่วงย้อนหลัง: ${rep.days || 14} วัน | สั่งจาก: ${srcLabel}`;
+
+                const aiCard = document.getElementById('clutterAiCard');
+                const aiBody = document.getElementById('clutterAiBody');
+                if (rep.ai_analysis && rep.ai_analysis.trim()) {
+                    aiBody.textContent = rep.ai_analysis.trim();
+                    aiCard.style.display = 'block';
+                } else {
+                    aiCard.style.display = 'none';
+                }
+
+                const azDetails = document.getElementById('clutterAzDetails');
+                const azPre = document.getElementById('clutterAzPre');
+                if (rep.azimuth_summary && rep.azimuth_summary.trim()) {
+                    azPre.textContent = rep.azimuth_summary.trim();
+                    azDetails.style.display = 'block';
+                } else {
+                    azDetails.style.display = 'none';
+                }
+            } catch (e) {
+                if (!retried) {
+                    const recovered = await verifyArchiveConnection("");
+                    if (recovered) return await loadLatestClutterReport(true);
+                }
+                setClutterPlaceholder('⚠️ เชื่อมต่อเซิร์ฟเวอร์คลังภาพไม่สำเร็จ กรุณาลองใหม่');
+                document.getElementById('clutterMetaText').textContent = 'เชื่อมต่อไม่ได้';
+            }
+        }
+
+        function startClutterPolling(baseUrl) {
+            stopClutterPolling();
+            clutterPollTimer = setInterval(async () => {
+                try {
+                    const res = await fetch(`${baseUrl}/api/clutter/status?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const job = data.job || {};
+                    updateClutterJobUI(job);
+                    if (!job.running) {
+                        stopClutterPolling();
+                        if (job.error) {
+                            setClutterStatus(`❌ วิเคราะห์ไม่สำเร็จ: ${job.error}`, true);
+                        } else {
+                            setClutterStatus('✅ วิเคราะห์เสร็จสมบูรณ์ กำลังอัปเดตภาพและบทวิเคราะห์ AI...');
+                            await loadLatestClutterReport();
+                            setClutterStatus('');
+                        }
+                    }
+                } catch (_) {}
+            }, 3000);
+        }
+
+        async function triggerClutterAnalysis() {
+            let baseUrl = getEffectiveArchiveBaseUrl();
+            if (!baseUrl) {
+                const ok = await verifyArchiveConnection("");
+                baseUrl = getEffectiveArchiveBaseUrl();
+                if (!ok || !baseUrl) {
+                    setClutterStatus('❌ ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์คลังภาพ (Cloudflare Tunnel)', true);
+                    return;
+                }
+            }
+
+            const stn = document.getElementById('clutterStationSelect').value;
+            const days = parseInt(document.getElementById('clutterDaysSelect').value, 10) || 14;
+            const pinVal = document.getElementById('clutterPinInput').value.trim();
+
+            if (clutterPinRequired && !pinVal) {
+                setClutterStatus('🔒 กรุณากรอกรหัส PIN ช่างก่อนสั่งวิเคราะห์ครับ', true);
+                document.getElementById('clutterPinInput').focus();
+                return;
+            }
+            if (pinVal) {
+                localStorage.setItem('radarAdminPin', pinVal);
+            }
+
+            const runBtn = document.getElementById('clutterRunBtn');
+            runBtn.disabled = true;
+            runBtn.textContent = '⏳ กำลังส่งคำสั่ง...';
+            setClutterStatus(`⏳ กำลังส่งคำสั่งวิเคราะห์ ${stn} (ย้อนหลัง ${days} วัน)...`);
+
+            try {
+                const res = await fetch(`${baseUrl}/api/clutter/run`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ station: stn, days: days, pin: pinVal })
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (res.status === 403) {
+                    runBtn.disabled = false;
+                    runBtn.textContent = '🚀 สั่งวิเคราะห์ใหม่';
+                    setClutterStatus('🔒 รหัส PIN ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', true);
+                    return;
+                }
+                if (res.status === 409) {
+                    updateClutterJobUI(data.job || { running: true });
+                    startClutterPolling(baseUrl);
+                    return;
+                }
+                if (!res.ok || !data.ok) {
+                    runBtn.disabled = false;
+                    runBtn.textContent = '🚀 สั่งวิเคราะห์ใหม่';
+                    setClutterStatus(`❌ สั่งวิเคราะห์ไม่สำเร็จ: ${data.error || 'Server error'}`, true);
+                    return;
+                }
+
+                updateClutterJobUI(data.job || { running: true, station: stn, days: days });
+                startClutterPolling(baseUrl);
+            } catch (e) {
+                runBtn.disabled = false;
+                runBtn.textContent = '🚀 สั่งวิเคราะห์ใหม่';
+                setClutterStatus('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่', true);
+            }
+        }
+
+        // -----------------------------------------
         // ⏳ ตัวนับเวลาถอยหลัง และดึงข้อมูล
         // -----------------------------------------
         let previousStateString = null;
@@ -978,10 +1333,15 @@
 
                             const isLoopCard = st.id.includes('_LOOP');
                             const archiveTarget = st.archive_id || st.id.replace('_LOOP', '');
+                            const isHqStaticCard = !isLoopCard && st.id.endsWith('_HQ');
                             const actionButtonsHtml = isLoopCard
                                 ? `<a href="${st.url}" target="_blank" class="st-link">🎬 ดูภาพเคลื่อนไหว (GIF)</a>`
-                                : `<a href="${st.url}" target="_blank" class="st-link">🔍 ภาพเต็ม</a>
-                                   <button type="button" class="st-link playback-btn" onclick="openPlaybackModal('${archiveTarget}')">⏪ ดูย้อนหลัง</button>`;
+                                : (isHqStaticCard
+                                    ? `<a href="${st.url}" target="_blank" class="st-link">🔍 ภาพเต็ม</a>
+                                       <button type="button" class="st-link playback-btn" onclick="openPlaybackModal('${archiveTarget}')">⏪ ย้อนหลัง</button>
+                                       <button type="button" class="st-link clutter-btn" title="ดูและสั่งวิเคราะห์ Clutter + AI" onclick="openClutterModal('${st.id}')">📡 Clutter</button>`
+                                    : `<a href="${st.url}" target="_blank" class="st-link">🔍 ภาพเต็ม</a>
+                                       <button type="button" class="st-link playback-btn" onclick="openPlaybackModal('${archiveTarget}')">⏪ ดูย้อนหลัง</button>`);
 
                             const card = document.createElement('div');
                             card.className = `card ${cardClass}`;
