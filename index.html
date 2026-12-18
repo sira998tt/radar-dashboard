@@ -483,12 +483,26 @@
         const quietToggleBtn = document.getElementById('quietToggle');
         const ackBtn = document.getElementById('ackBtn');
         
-        const shortSound = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+        const shortSound = new Audio('./short_alert.mp3');
+        shortSound.preload = 'auto';
         shortSound.volume = 0.5;
+        shortSound.addEventListener('error', () => {
+            if (!shortSound.dataset.fallback) {
+                shortSound.dataset.fallback = '1';
+                shortSound.src = 'https://actions.google.com/sounds/v1/alarms/beep_short.ogg';
+            }
+        });
         
-        const longSound = new Audio('https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg');
+        const longSound = new Audio('./alarm.mp3');
+        longSound.preload = 'auto';
         longSound.volume = 1.0;
         longSound.loop = true;
+        longSound.addEventListener('error', () => {
+            if (!longSound.dataset.fallback) {
+                longSound.dataset.fallback = '1';
+                longSound.src = 'https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg';
+            }
+        });
 
         function isWithinQuietHours() {
             if (!quietHoursEnabled) return false;
