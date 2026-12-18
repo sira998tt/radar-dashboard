@@ -268,6 +268,7 @@
         <button class="control-btn" id="tvToggle" title="เปิดโหมดเต็มจอสำหรับทีวี">📺 โหมดทีวี</button>
         <button class="control-btn" id="viewToggle" title="สลับมุมมองแผนที่/การ์ด">🗺️ แผนที่</button>
         <button class="control-btn" id="soundToggle" title="สลับโหมดแจ้งเตือน (ปิด / เฉพาะภาพค้าง / ทั้งหมด)">🔕 ปิดเสียง</button>
+        <button class="control-btn" id="testSoundBtn" title="กดเพื่อทดสอบเสียงแจ้งเตือน alarm.mp3">🔊 ทดสอบเสียง</button>
         <button class="control-btn" id="quietToggle" title="โหมดเงียบช่วงกลางคืน (22:00-06:00)">🌙 เงียบกลางคืน: ปิด</button>
         <button class="control-btn icon-btn" id="themeToggle" title="สลับโหมดสว่าง/มืด">🌙</button>
     </div>
@@ -514,6 +515,10 @@
             if (soundMode === 0) {
                 soundToggleBtn.innerText = '🔕 ปิดเสียง';
                 longSound.pause(); longSound.currentTime = 0;
+                ackBtn.style.display = 'none';
+                if (typeof isTestingSound !== 'undefined') isTestingSound = false;
+                const tBtn = document.getElementById('testSoundBtn');
+                if (tBtn) tBtn.innerText = '🔊 ทดสอบเสียง';
             } else if (soundMode === 1) {
                 soundToggleBtn.innerText = '🔔 เตือนเฉพาะค้าง (สั้น)';
             } else if (soundMode === 2) {
@@ -537,7 +542,36 @@
             localStorage.setItem('radarQuietHours', quietHoursEnabled ? '1' : '0');
             refreshSoundUI();
         });
-        ackBtn.addEventListener('click', () => { longSound.pause(); longSound.currentTime = 0; ackBtn.style.display = 'none'; });
+        const testSoundBtn = document.getElementById('testSoundBtn');
+        let isTestingSound = false;
+
+        function stopLongAlarm() {
+            longSound.pause();
+            longSound.currentTime = 0;
+            ackBtn.style.display = 'none';
+            isTestingSound = false;
+            if (testSoundBtn) testSoundBtn.innerText = '🔊 ทดสอบเสียง';
+        }
+
+        if (testSoundBtn) {
+            testSoundBtn.addEventListener('click', () => {
+                if (isTestingSound) {
+                    stopLongAlarm();
+                } else {
+                    isTestingSound = true;
+                    testSoundBtn.innerText = '⏹ หยุดเสียง';
+                    ackBtn.style.display = 'block';
+                    longSound.currentTime = 0;
+                    longSound.play().catch(err => {
+                        console.log(err);
+                        stopLongAlarm();
+                        alert('ไม่สามารถเล่นเสียงได้ กรุณาตรวจสอบว่าอัปโหลดไฟล์ alarm.mp3 แล้วหรืออนุญาตเสียงในเบราว์เซอร์');
+                    });
+                }
+            });
+        }
+
+        ackBtn.addEventListener('click', stopLongAlarm);
 
         // -----------------------------------------
         // 🗺️ ระบบแผนที่
