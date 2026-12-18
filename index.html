@@ -486,7 +486,7 @@
         
         const shortSound = new Audio('./short_alert.mp3');
         shortSound.preload = 'auto';
-        shortSound.volume = 0.5;
+        shortSound.volume = 0.8;
         shortSound.addEventListener('error', () => {
             if (!shortSound.dataset.fallback) {
                 shortSound.dataset.fallback = '1';
