@@ -1,17 +1,17 @@
 {
-  "last_update": "19/12/2026 22:59:29",
+  "last_update": "19/12/2026 23:03:24",
   "archive_base_url": "https://reserve-galleries-roll-secrets.trycloudflare.com",
   "recent_events": [
-    "🌐 ชุมพร (HQ Loop) ต้นทางขัดข้อง (HTTP 525)",
-    "🌐 ชุมพร (Loop) ต้นทางขัดข้อง (HTTP 525)",
-    "🌐 ชุมพร (HQ) ต้นทางขัดข้อง (HTTP 525)",
-    "🌐 ชุมพร ต้นทางขัดข้อง (HTTP 525)",
-    "🌐 สุราษฎร์ธานี (HQ Loop) ต้นทางขัดข้อง (HTTP 525)",
-    "🌐 สุราษฎร์ธานี (Loop) ต้นทางขัดข้อง (HTTP 525)",
-    "🌐 สุราษฎร์ธานี (HQ) ต้นทางขัดข้อง (HTTP 525)",
-    "🌐 สุราษฎร์ธานี ต้นทางขัดข้อง (HTTP 525)",
-    "🌐 หาดใหญ่ (HQ Loop) ต้นทางขัดข้อง (HTTP 525)",
-    "🌐 หาดใหญ่ (Loop) ต้นทางขัดข้อง (HTTP 525)"
+    "🟢 ชุมพร (HQ Loop) ต้นทางกลับมาปกติ (23:02 น.)",
+    "🟢 ชุมพร (Loop) ต้นทางกลับมาปกติ (23:02 น.)",
+    "🟢 ชุมพร (HQ) ต้นทางกลับมาปกติ (23:02 น.)",
+    "🟢 ชุมพร ต้นทางกลับมาปกติ (23:02 น.)",
+    "🟢 สุราษฎร์ธานี (HQ Loop) ต้นทางกลับมาปกติ (23:02 น.)",
+    "🟢 สุราษฎร์ธานี (Loop) ต้นทางกลับมาปกติ (23:02 น.)",
+    "🟢 สุราษฎร์ธานี (HQ) ต้นทางกลับมาปกติ (23:02 น.)",
+    "🟢 สุราษฎร์ธานี ต้นทางกลับมาปกติ (23:02 น.)",
+    "🟢 หาดใหญ่ (HQ Loop) ต้นทางกลับมาปกติ (23:02 น.)",
+    "🟢 หาดใหญ่ (Loop) ต้นทางกลับมาปกติ (23:02 น.)"
   ],
   "stations": [
     {
@@ -19,43 +19,43 @@
       "archive_id": "STP",
       "name": "สทิงพระ",
       "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_latest.jpg",
-      "delay_mins": 16
+      "delay_mins": 39
     },
     {
       "id": "STP_HQ",
       "archive_id": "STP_HQ",
       "name": "สทิงพระ (HQ)",
       "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 13
+      "delay_mins": 36
     },
     {
       "id": "STP_LOOP",
       "archive_id": "STP",
       "name": "สทิงพระ (Loop)",
       "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stploop.gif",
-      "delay_mins": 16
+      "delay_mins": 39
     },
     {
       "id": "STP_HQ_LOOP",
       "archive_id": "STP_HQ",
       "name": "สทิงพระ (HQ Loop)",
       "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 13
+      "delay_mins": 36
     },
     {
       "id": "NRT",
       "archive_id": "NRT",
       "name": "นราธิวาส",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
       "delay_mins": 0
     },
@@ -63,8 +63,8 @@
       "id": "NRT_HQ",
       "archive_id": "NRT_HQ",
       "name": "นราธิวาส (HQ)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_HQ_latest.jpg",
       "delay_mins": 0
     },
@@ -72,8 +72,8 @@
       "id": "NRT_LOOP",
       "archive_id": "NRT",
       "name": "นราธิวาส (Loop)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
       "delay_mins": 0
     },
@@ -81,8 +81,8 @@
       "id": "NRT_HQ_LOOP",
       "archive_id": "NRT_HQ",
       "name": "นราธิวาส (HQ Loop)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtHQloop.gif",
       "delay_mins": 0
     },
@@ -90,8 +90,8 @@
       "id": "HYI",
       "archive_id": "HYI",
       "name": "หาดใหญ่",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_latest.jpg",
       "delay_mins": 0
     },
@@ -99,8 +99,8 @@
       "id": "HYI_HQ",
       "archive_id": "HYI_HQ",
       "name": "หาดใหญ่ (HQ)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_HQ_latest.jpg",
       "delay_mins": 0
     },
@@ -108,8 +108,8 @@
       "id": "HYI_LOOP",
       "archive_id": "HYI",
       "name": "หาดใหญ่ (Loop)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiLoop.gif",
       "delay_mins": 0
     },
@@ -117,8 +117,8 @@
       "id": "HYI_HQ_LOOP",
       "archive_id": "HYI_HQ",
       "name": "หาดใหญ่ (HQ Loop)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiHQloop.gif",
       "delay_mins": 0
     },
@@ -126,17 +126,17 @@
       "id": "SRT",
       "archive_id": "SRT",
       "name": "สุราษฎร์ธานี",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_latest.png",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "SRT_HQ",
       "archive_id": "SRT_HQ",
       "name": "สุราษฎร์ธานี (HQ)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_HQ_latest.jpg",
       "delay_mins": 0
     },
@@ -144,17 +144,17 @@
       "id": "SRT_LOOP",
       "archive_id": "SRT",
       "name": "สุราษฎร์ธานี (Loop)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtloop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "SRT_HQ_LOOP",
       "archive_id": "SRT_HQ",
       "name": "สุราษฎร์ธานี (HQ Loop)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtHQloop.gif",
       "delay_mins": 0
     },
@@ -162,17 +162,17 @@
       "id": "CMP",
       "archive_id": "CMP",
       "name": "ชุมพร",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmp240_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "CMP_HQ",
       "archive_id": "CMP_HQ",
       "name": "ชุมพร (HQ)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmp240_HQ_latest.jpg",
       "delay_mins": 0
     },
@@ -180,17 +180,17 @@
       "id": "CMP_LOOP",
       "archive_id": "CMP",
       "name": "ชุมพร (Loop)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmpLoop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "CMP_HQ_LOOP",
       "archive_id": "CMP_HQ",
       "name": "ชุมพร (HQ Loop)",
-      "status": "offline",
-      "warning_detail": "เซิร์ฟเวอร์ต้นทางขัดข้อง (HTTP 525)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmpHQloop.gif",
       "delay_mins": 0
     }
