@@ -483,10 +483,12 @@
         const soundToggleBtn = document.getElementById('soundToggle');
         const quietToggleBtn = document.getElementById('quietToggle');
         const ackBtn = document.getElementById('ackBtn');
+        const testSoundBtn = document.getElementById('testSoundBtn');
+        let isTestingSound = false;
         
         const shortSound = new Audio('./short_alert.mp3');
         shortSound.preload = 'auto';
-        shortSound.volume = 0.8;
+        shortSound.volume = 0.5;
         shortSound.addEventListener('error', () => {
             if (!shortSound.dataset.fallback) {
                 shortSound.dataset.fallback = '1';
@@ -516,9 +518,8 @@
                 soundToggleBtn.innerText = '🔕 ปิดเสียง';
                 longSound.pause(); longSound.currentTime = 0;
                 ackBtn.style.display = 'none';
-                if (typeof isTestingSound !== 'undefined') isTestingSound = false;
-                const tBtn = document.getElementById('testSoundBtn');
-                if (tBtn) tBtn.innerText = '🔊 ทดสอบเสียง';
+                isTestingSound = false;
+                if (testSoundBtn) testSoundBtn.innerText = '🔊 ทดสอบเสียง';
             } else if (soundMode === 1) {
                 soundToggleBtn.innerText = '🔔 เตือนเฉพาะค้าง (สั้น)';
             } else if (soundMode === 2) {
@@ -542,9 +543,6 @@
             localStorage.setItem('radarQuietHours', quietHoursEnabled ? '1' : '0');
             refreshSoundUI();
         });
-        const testSoundBtn = document.getElementById('testSoundBtn');
-        let isTestingSound = false;
-
         function stopLongAlarm() {
             longSound.pause();
             longSound.currentTime = 0;
