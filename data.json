@@ -1,7 +1,9 @@
 {
-  "last_update": "22/12/2026 22:48:38",
+  "last_update": "22/12/2026 23:02:10",
   "archive_base_url": "https://reserve-galleries-roll-secrets.trycloudflare.com",
   "recent_events": [
+    "🔴 สทิงพระ (Loop) เริ่มค้าง (22:38 น.)",
+    "🔴 สทิงพระ เริ่มค้าง (22:38 น.)",
     "🟢 สทิงพระ (HQ Loop) กลับมาปกติ (21:40 น.)",
     "🟢 สทิงพระ (HQ) กลับมาปกติ (21:40 น.)",
     "🟢 สทิงพระ (Loop) กลับมาปกติ (21:37 น.)",
@@ -9,19 +11,17 @@
     "🔴 สทิงพระ (HQ Loop) เริ่มค้าง (21:10 น.)",
     "🔴 สทิงพระ (Loop) เริ่มค้าง (21:10 น.)",
     "🔴 สทิงพระ (HQ) เริ่มค้าง (21:10 น.)",
-    "🔴 สทิงพระ เริ่มค้าง (21:10 น.)",
-    "🟢 สทิงพระ (HQ Loop) กลับมาปกติ (16:11 น.)",
-    "🟢 สทิงพระ (HQ) กลับมาปกติ (16:11 น.)"
+    "🔴 สทิงพระ เริ่มค้าง (21:10 น.)"
   ],
   "stations": [
     {
       "id": "STP",
       "archive_id": "STP",
       "name": "สทิงพระ",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_latest.jpg",
-      "delay_mins": 10
+      "delay_mins": 23
     },
     {
       "id": "STP_HQ",
@@ -30,16 +30,16 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 20
     },
     {
       "id": "STP_LOOP",
       "archive_id": "STP",
       "name": "สทิงพระ (Loop)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stploop.gif",
-      "delay_mins": 10
+      "delay_mins": 23
     },
     {
       "id": "STP_HQ_LOOP",
@@ -48,7 +48,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 6
+      "delay_mins": 20
     },
     {
       "id": "NRT",
@@ -57,7 +57,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "NRT_HQ",
@@ -75,7 +75,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "NRT_HQ_LOOP",
@@ -93,7 +93,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_latest.jpg",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "HYI_HQ",
@@ -102,7 +102,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_HQ_latest.jpg",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "HYI_LOOP",
@@ -111,7 +111,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiLoop.gif",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "HYI_HQ_LOOP",
@@ -120,7 +120,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiHQloop.gif",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "SRT",
@@ -138,7 +138,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_HQ_latest.jpg",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "SRT_LOOP",
@@ -156,7 +156,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtHQloop.gif",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "CMP",
