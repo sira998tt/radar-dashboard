@@ -1,5 +1,5 @@
 {
-  "last_update": "22/12/2026 18:26:00",
+  "last_update": "22/12/2026 18:42:47",
   "archive_base_url": "https://reserve-galleries-roll-secrets.trycloudflare.com",
   "recent_events": [
     "🟢 สทิงพระ (HQ Loop) กลับมาปกติ (16:11 น.)",
@@ -57,7 +57,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
-      "delay_mins": 0
+      "delay_mins": 3
     },
     {
       "id": "NRT_HQ",
@@ -66,7 +66,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_HQ_latest.jpg",
-      "delay_mins": 0
+      "delay_mins": 3
     },
     {
       "id": "NRT_LOOP",
@@ -75,7 +75,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
-      "delay_mins": 0
+      "delay_mins": 3
     },
     {
       "id": "NRT_HQ_LOOP",
@@ -84,7 +84,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtHQloop.gif",
-      "delay_mins": 0
+      "delay_mins": 3
     },
     {
       "id": "HYI",
