@@ -1,7 +1,8 @@
 {
-  "last_update": "23/12/2026 11:32:25",
+  "last_update": "23/12/2026 11:45:48",
   "archive_base_url": "https://reserve-galleries-roll-secrets.trycloudflare.com",
   "recent_events": [
+    "🟢 สุราษฎร์ธานี (HQ) พบกลุ่มฝนปกติแล้ว (11:45 น.)",
     "🟢 สุราษฎร์ธานี (Loop) กลับมาปกติ (10:07 น.)",
     "🟢 สุราษฎร์ธานี กลับมาปกติ (10:07 น.)",
     "🔴 สุราษฎร์ธานี (Loop) เริ่มค้าง (09:37 น.)",
@@ -10,8 +11,7 @@
     "🟢 สทิงพระ (HQ Loop) กลับมาปกติ (23:12 น.)",
     "🟢 สทิงพระ (HQ) กลับมาปกติ (23:12 น.)",
     "🟢 สทิงพระ (Loop) กลับมาปกติ (23:08 น.)",
-    "🟢 สทิงพระ กลับมาปกติ (23:08 น.)",
-    "🔴 สทิงพระ (HQ Loop) เริ่มค้าง (22:41 น.)"
+    "🟢 สทิงพระ กลับมาปกติ (23:08 น.)"
   ],
   "stations": [
     {
@@ -30,7 +30,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 3
     },
     {
       "id": "STP_LOOP",
@@ -48,7 +48,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 6
+      "delay_mins": 3
     },
     {
       "id": "NRT",
@@ -126,17 +126,17 @@
       "id": "SRT",
       "archive_id": "SRT",
       "name": "สุราษฎร์ธานี",
-      "status": "warning",
-      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (ชุมพร (HQ)) (โปรดตรวจสอบ)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_latest.png",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "SRT_HQ",
       "archive_id": "SRT_HQ",
       "name": "สุราษฎร์ธานี (HQ)",
-      "status": "warning",
-      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (ชุมพร (HQ)) (โปรดตรวจสอบ)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_HQ_latest.jpg",
       "delay_mins": 6
     },
@@ -144,17 +144,17 @@
       "id": "SRT_LOOP",
       "archive_id": "SRT",
       "name": "สุราษฎร์ธานี (Loop)",
-      "status": "warning",
-      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (ชุมพร (HQ)) (โปรดตรวจสอบ)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtloop.gif",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "SRT_HQ_LOOP",
       "archive_id": "SRT_HQ",
       "name": "สุราษฎร์ธานี (HQ Loop)",
-      "status": "warning",
-      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (ชุมพร (HQ)) (โปรดตรวจสอบ)",
+      "status": "online",
+      "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtHQloop.gif",
       "delay_mins": 6
     },
@@ -165,7 +165,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmp240_latest.jpg",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "CMP_HQ",
@@ -174,7 +174,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmp240_HQ_latest.jpg",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "CMP_LOOP",
@@ -183,7 +183,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmpLoop.gif",
-      "delay_mins": 10
+      "delay_mins": 6
     },
     {
       "id": "CMP_HQ_LOOP",
@@ -192,7 +192,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmpHQloop.gif",
-      "delay_mins": 10
+      "delay_mins": 6
     }
   ]
 }
