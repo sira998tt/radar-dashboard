@@ -1,6 +1,6 @@
 {
-  "last_update": "23/12/2026 17:50:50",
-  "archive_base_url": "https://reserve-galleries-roll-secrets.trycloudflare.com",
+  "last_update": "23/12/2026 17:54:30",
+  "archive_base_url": "https://stating-buck-selected-loved.trycloudflare.com",
   "recent_events": [
     "🟢 สทิงพระ (HQ Loop) กลับมาปกติ (16:09 น.)",
     "🟢 สทิงพระ (HQ) กลับมาปกติ (16:09 น.)",
@@ -21,7 +21,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_latest.jpg",
-      "delay_mins": 13
+      "delay_mins": 0
     },
     {
       "id": "STP_HQ",
@@ -30,7 +30,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 9
+      "delay_mins": 0
     },
     {
       "id": "STP_LOOP",
@@ -39,7 +39,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stploop.gif",
-      "delay_mins": 13
+      "delay_mins": 0
     },
     {
       "id": "STP_HQ_LOOP",
