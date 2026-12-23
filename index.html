@@ -771,6 +771,7 @@
                         if (info2 && info2.ok) {
                             archiveBaseUrl = rawUrl;
                             setArchiveBadgeState('online');
+                            fetchBiteStatusSummary();
                             return true;
                         }
                     }
@@ -1258,109 +1259,7 @@
                     clearInterval(timerInterval);
                     txt.innerText = "กำลังสแกนและดึงข้อมูลใหม่...";
                     bar.style.width = '0%';
-                    // -----------------------------------------
-        // 🔧 ระบบสถานะสดและ Popup หน้าต่าง EEC BITE Monitor
-        // -----------------------------------------
-        let latestBiteSites = {};
-        let biteIframeLoaded = false;
-
-        function openBiteModal(siteCode = 'STP') {
-            const code = (siteCode || 'STP').toUpperCase();
-            const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
-            const modal = document.getElementById('biteModal');
-            const iframe = document.getElementById('biteIframe');
-            const openNewTab = document.getElementById('biteOpenNewTabBtn');
-            const titleEl = document.getElementById('biteModalTitle');
-
-            titleEl.textContent = `🔧 EEC Radar BITE Monitor (${code})`;
-            openNewTab.href = `./bite.html?site=${encodeURIComponent(code)}&theme=${theme}`;
-
-            if (!biteIframeLoaded || !iframe.src) {
-                iframe.src = `./bite.html?embed=1&site=${encodeURIComponent(code)}&theme=${theme}`;
-                biteIframeLoaded = true;
-            } else if (iframe.contentWindow) {
-                try {
-                    iframe.contentWindow.postMessage({ type: 'SET_THEME', theme }, '*');
-                    iframe.contentWindow.postMessage({ type: 'SELECT_SITE', site: code }, '*');
-                    iframe.contentWindow.postMessage({ type: 'FORCE_REFRESH' }, '*');
-                } catch (_) {}
-            }
-            modal.classList.add('active');
-        }
-
-        function closeBiteModal() {
-            document.getElementById('biteModal').classList.remove('active');
-        }
-
-        function updateBiteStatusUI(biteData) {
-            const topBtn = document.getElementById('biteOpenBtn');
-            if (!topBtn || !biteData || !biteData.sites) return;
-            latestBiteSites = biteData.sites;
-
-            let totalFaults = 0;
-            let totalWarns = 0;
-            let hasStale = false;
-            const siteCodes = Object.keys(latestBiteSites);
-
-            for (const code of siteCodes) {
-                const s = latestBiteSites[code];
-                if (s.maint_mode) continue;
-                totalFaults += Number(s.active_fault_count || 0);
-                totalWarns += Object.keys(s.warnings || {}).length;
-                if (s.is_stale) hasStale = true;
-
-                // อัปเดตปุ่มบนการ์ดของสถานีนั้นๆ ทันทีโดยไม่ต้องรอรีเฟรชทั้งหน้า
-                const cardBtn = document.querySelector(`.bite-btn[data-bite-site="${code}"]`);
-                if (cardBtn) {
-                    cardBtn.classList.remove('bite-fault', 'bite-warn');
-                    if (s.active_fault_count > 0) {
-                        cardBtn.classList.add('bite-fault');
-                        cardBtn.textContent = `🔴 BITE (${s.active_fault_count})`;
-                    } else if (s.is_stale || Object.keys(s.warnings || {}).length > 0) {
-                        cardBtn.classList.add('bite-warn');
-                        cardBtn.textContent = '🟡 BITE';
-                    } else {
-                        cardBtn.textContent = '🟢 BITE';
-                    }
-                }
-            }
-
-            topBtn.classList.remove('bite-top-ok', 'bite-top-warn', 'bite-top-fault');
-            if (totalFaults > 0) {
-                topBtn.classList.add('bite-top-fault');
-                topBtn.textContent = `🔴 BITE: FAULT (${totalFaults})`;
-            } else if (totalWarns > 0) {
-                topBtn.classList.add('bite-top-warn');
-                topBtn.textContent = `🟡 BITE: เตือน (${totalWarns})`;
-            } else if (hasStale) {
-                topBtn.classList.add('bite-top-warn');
-                topBtn.textContent = `🟠 BITE: ค้าง`;
-            } else if (siteCodes.length > 0) {
-                topBtn.classList.add('bite-top-ok');
-                topBtn.textContent = `🟢 BITE: ปกติ`;
-            }
-        }
-
-        async function fetchBiteStatusSummary() {
-            const baseUrl = getEffectiveArchiveBaseUrl();
-            if (!baseUrl) return;
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 5000);
-                const res = await fetch(`${baseUrl}/api/bite/latest?t=${Date.now()}`, { signal: controller.signal, cache: 'no-store' });
-                clearTimeout(timer);
-                if (!res.ok) return;
-                const data = await res.json();
-                if (data && data.ok) {
-                    updateBiteStatusUI(data);
-                }
-            } catch (_) {}
-        }
-
-        // ดึงสถานะ BITE สดทุก 60 วินาที
-        setInterval(fetchBiteStatusSummary, 60000);
-
-        fetchData();
+                    fetchData();
                 }
             }, 1000);
         }
@@ -1720,6 +1619,108 @@
                 handleRadarPageWakeUp(false);
             }
         });
+
+        // -----------------------------------------
+        // 🔧 ระบบสถานะสดและ Popup หน้าต่าง EEC BITE Monitor
+        // -----------------------------------------
+        let latestBiteSites = {};
+        let biteIframeLoaded = false;
+
+        function openBiteModal(siteCode = 'STP') {
+            const code = (siteCode || 'STP').toUpperCase();
+            const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+            const modal = document.getElementById('biteModal');
+            const iframe = document.getElementById('biteIframe');
+            const openNewTab = document.getElementById('biteOpenNewTabBtn');
+            const titleEl = document.getElementById('biteModalTitle');
+
+            titleEl.textContent = `🔧 EEC Radar BITE Monitor (${code})`;
+            openNewTab.href = `./bite.html?site=${encodeURIComponent(code)}&theme=${theme}`;
+
+            if (!biteIframeLoaded || !iframe.src) {
+                iframe.src = `./bite.html?embed=1&site=${encodeURIComponent(code)}&theme=${theme}`;
+                biteIframeLoaded = true;
+            } else if (iframe.contentWindow) {
+                try {
+                    iframe.contentWindow.postMessage({ type: 'SET_THEME', theme }, '*');
+                    iframe.contentWindow.postMessage({ type: 'SELECT_SITE', site: code }, '*');
+                    iframe.contentWindow.postMessage({ type: 'FORCE_REFRESH' }, '*');
+                } catch (_) {}
+            }
+            modal.classList.add('active');
+        }
+
+        function closeBiteModal() {
+            document.getElementById('biteModal').classList.remove('active');
+        }
+
+        function updateBiteStatusUI(biteData) {
+            const topBtn = document.getElementById('biteOpenBtn');
+            if (!topBtn || !biteData || !biteData.sites) return;
+            latestBiteSites = biteData.sites;
+
+            let totalFaults = 0;
+            let totalWarns = 0;
+            let hasStale = false;
+            const siteCodes = Object.keys(latestBiteSites);
+
+            for (const code of siteCodes) {
+                const s = latestBiteSites[code];
+                if (s.maint_mode) continue;
+                totalFaults += Number(s.active_fault_count || 0);
+                totalWarns += Object.keys(s.warnings || {}).length;
+                if (s.is_stale) hasStale = true;
+
+                // อัปเดตปุ่มบนการ์ดของสถานีนั้นๆ ทันทีโดยไม่ต้องรอรีเฟรชทั้งหน้า
+                const cardBtn = document.querySelector(`.bite-btn[data-bite-site="${code}"]`);
+                if (cardBtn) {
+                    cardBtn.classList.remove('bite-fault', 'bite-warn');
+                    if (s.active_fault_count > 0) {
+                        cardBtn.classList.add('bite-fault');
+                        cardBtn.textContent = `🔴 BITE (${s.active_fault_count})`;
+                    } else if (s.is_stale || Object.keys(s.warnings || {}).length > 0) {
+                        cardBtn.classList.add('bite-warn');
+                        cardBtn.textContent = '🟡 BITE';
+                    } else {
+                        cardBtn.textContent = '🟢 BITE';
+                    }
+                }
+            }
+
+            topBtn.classList.remove('bite-top-ok', 'bite-top-warn', 'bite-top-fault');
+            if (totalFaults > 0) {
+                topBtn.classList.add('bite-top-fault');
+                topBtn.textContent = `🔴 BITE: FAULT (${totalFaults})`;
+            } else if (totalWarns > 0) {
+                topBtn.classList.add('bite-top-warn');
+                topBtn.textContent = `🟡 BITE: เตือน (${totalWarns})`;
+            } else if (hasStale) {
+                topBtn.classList.add('bite-top-warn');
+                topBtn.textContent = `🟠 BITE: ค้าง`;
+            } else if (siteCodes.length > 0) {
+                topBtn.classList.add('bite-top-ok');
+                topBtn.textContent = `🟢 BITE: ปกติ`;
+            }
+        }
+
+        async function fetchBiteStatusSummary() {
+            const baseUrl = getEffectiveArchiveBaseUrl();
+            if (!baseUrl) return;
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 5000);
+                const res = await fetch(`${baseUrl}/api/bite/latest?t=${Date.now()}`, { signal: controller.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.ok) {
+                    updateBiteStatusUI(data);
+                }
+            } catch (_) {}
+        }
+
+        // ดึงสถานะ BITE สดทุก 60 วินาที
+        setInterval(fetchBiteStatusSummary, 60000);
 
         fetchData();
     </script>
