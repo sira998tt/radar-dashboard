@@ -357,6 +357,46 @@
       overflow: hidden;
     }
 
+    .active-group-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(56, 189, 248, 0.14);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .active-group-bar.show {
+      display: flex;
+    }
+    .active-group-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    .active-group-clear {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--pill);
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .active-group-clear:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+    .panel.panel-flash {
+      box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+      transition: box-shadow 0.3s ease;
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -702,7 +742,11 @@
     <section class="groups-grid" id="groupsGrid"></section>
 
     <!-- Sensor Table -->
-    <section class="panel">
+    <section class="panel" id="sensorPanel">
+      <div class="active-group-bar" id="activeGroupBar">
+        <span class="active-group-label" id="activeGroupLabel">กำลังแสดง: ทุกกลุ่ม</span>
+        <button type="button" class="active-group-clear" id="clearGroupBannerBtn">✕ ล้างตัวกรอง</button>
+      </div>
       <div class="toolbar">
         <div class="filter-pills" id="statusFilters">
           <button class="pill-btn active" data-filter="all">ทั้งหมด</button>
@@ -870,11 +914,13 @@
       renderTable();
     });
 
-    $("clearGroupBtn").addEventListener("click", () => {
+    function clearGroupFilter() {
       selectedGroup = null;
       renderGroups();
       renderTable();
-    });
+    }
+    $("clearGroupBtn").addEventListener("click", clearGroupFilter);
+    $("clearGroupBannerBtn").addEventListener("click", clearGroupFilter);
 
     $("siteSelect").addEventListener("change", (e) => {
       selectedSite = e.target.value;
@@ -1103,9 +1149,18 @@
       document.querySelectorAll(".group-card").forEach(card => {
         card.addEventListener("click", () => {
           const g = card.dataset.group;
-          selectedGroup = (selectedGroup === g) ? null : g;
+          const isSelecting = (selectedGroup !== g);
+          selectedGroup = isSelecting ? g : null;
           renderGroups();
           renderTable();
+          if (isSelecting) {
+            const panel = $("sensorPanel");
+            if (panel) {
+              panel.scrollIntoView({ behavior: "smooth", block: "start" });
+              panel.classList.add("panel-flash");
+              setTimeout(() => panel.classList.remove("panel-flash"), 1200);
+            }
+          }
         });
       });
     }
@@ -1115,8 +1170,17 @@
       const site = appData.sites[selectedSite];
       let rows = getAllSensorsFlat(site);
 
+      const activeBar = $("activeGroupBar");
+      const activeLabel = $("activeGroupLabel");
       if (selectedGroup) {
         rows = rows.filter(r => r.group === selectedGroup);
+        const meta = GROUP_META[selectedGroup] || { title: selectedGroup.toUpperCase(), desc: "" };
+        if (activeBar && activeLabel) {
+          activeLabel.innerHTML = `<span class="badge ok">${escapeHtml(meta.title)}</span> กำลังแสดงกลุ่ม <b>${escapeHtml(meta.title)}</b>${meta.desc ? ` (${escapeHtml(meta.desc)})` : ""} — <b>${rows.length}</b> รายการ`;
+          activeBar.classList.add("show");
+        }
+      } else if (activeBar) {
+        activeBar.classList.remove("show");
       }
 
       if (statusFilter === "fault") {
