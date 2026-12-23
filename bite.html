@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EEC Radar BITE Monitor</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --bg-hover: #263348;
+      --border: #2a374c;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --fault: #ef4444;
+      --fault-bg: rgba(239, 68, 68, 0.15);
+      --muted-badge: #64748b;
+      --muted-bg: rgba(100, 116, 139, 0.18);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --pill: 999px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --ok: #16a34a;
+      --ok-bg: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --fault: #dc2626;
+      --fault-bg: rgba(220, 38, 38, 0.12);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header & Capsule Controls */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--pill);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      text-decoration: none;
+    }
+
+    .capsule:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    select.capsule {
+      appearance: none;
+      padding-right: 26px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+                        linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: var(--pill);
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .status-pill.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(34,197,94,0.35); }
+    .status-pill.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245,158,11,0.4); }
+    .status-pill.fault { background: var(--fault-bg); color: var(--fault); border: 1px solid rgba(239,68,68,0.45); }
+    .status-pill.muted { background: var(--muted-bg); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .dot.pulse { animation: pulse 1.8s infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    /* Meta bar */
+    .metabar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .metabar strong { color: var(--text); font-weight: 600; }
+
+    /* Alerts Banner */
+    .alerts-box {
+      background: var(--fault-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .alerts-box.warn-only {
+      background: var(--warn-bg);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .alerts-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alerts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .alert-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .alert-chip code {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--fault);
+    }
+    .alert-chip.warn code { color: var(--warn); }
+
+    /* Key Telemetry Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .kpi-val.fault { color: var(--fault); }
+    .kpi-val.warn { color: var(--warn); }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 0 10px;
+    }
+    .section-head h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* 8 BITE Groups Grid */
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .group-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .group-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .group-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .group-card.has-fault {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: linear-gradient(180deg, var(--fault-bg), var(--bg-card) 65%);
+    }
+
+    .group-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .group-code {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .group-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .group-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: var(--pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.fault { background: var(--fault-bg); color: var(--fault); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.muted { background: var(--muted-bg); color: var(--muted-badge); }
+
+    /* Table Panel */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: var(--pill);
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b1120;
+    }
+
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--pill);
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      min-width: 220px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr:hover { background: var(--bg-hover); }
+    tbody tr.row-fault { background: var(--fault-bg); }
+    tbody tr.row-fault:hover { background: rgba(239, 68, 68, 0.22); }
+
+    .mono { font-family: var(--mono); }
+
+    /* Error / Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .modal h3 { font-size: 1rem; margin-bottom: 10px; }
+    .modal p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; }
+    .modal input[type="text"] {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      border-radius: var(--pill);
+      padding: 7px 16px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+
+    body.embed-mode {
+      padding-bottom: 24px;
+    }
+    body.embed-mode .container {
+      padding: 10px 12px;
+      max-width: 100%;
+    }
+    body.embed-mode .standalone-only {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 10px; }
+      .topbar { padding: 12px; }
+      .search-input { width: 100%; }
+    }
+
+    /* Historical Trend Charts Panel */
+    .trend-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .trend-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .trend-head h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .trend-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .trend-controls input[type="date"] {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--pill);
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-family: var(--mono);
+    }
+    .trend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .chart-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .chart-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .chart-title small {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-family: var(--mono);
+    }
+    .chart-box {
+      position: relative;
+      height: 230px;
+      width: 100%;
+    }
+    .trend-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/>
+            <path d="M4 6h.01"/>
+            <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/>
+            <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/>
+            <path d="M12 18h.01"/>
+            <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/>
+            <circle cx="12" cy="12" r="2"/>
+            <path d="m13.41 10.59 5.66-5.66"/>
+          </svg>
+        </div>
+        <div>
+          <h1>EEC Radar BITE Monitor</h1>
+          <div class="subtitle">Built-In Test Equipment Telemetry Dashboard</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <a href="./index.html" class="capsule standalone-only" title="กลับหน้าแดชบอร์ดเรดาร์หลัก">← หน้าเรดาร์</a>
+        <select id="siteSelect" class="capsule" title="เลือกสถานีเรดาร์"></select>
+        <span id="overallStatus" class="status-pill muted">
+          <span class="dot"></span> กำลังโหลด...
+        </span>
+        <button id="refreshBtn" class="capsule" title="รีเฟรชข้อมูลทันที">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>
+          </svg>
+          <span id="countdown">60s</span>
+        </button>
+        <button id="settingsBtn" class="capsule" title="ตั้งค่าแหล่งข้อมูล JSON">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          API
+        </button>
+        <button id="themeBtn" class="capsule" title="สลับโหมดสี">🌙</button>
+      </div>
+    </header>
+
+    <!-- Meta Info -->
+    <div class="metabar">
+      <div>ไฟล์ล่าสุด: <strong id="metaFile">-</strong> | Snapshot: <strong id="metaSnapshot">-</strong> (<span id="metaAge">-</span>)</div>
+      <div>ท่อเชื่อมต่อ: <strong id="metaTunnel">Auto-Sync</strong> | อัปเดตหน้าเว็บ: <strong id="metaUpdated">-</strong></div>
+    </div>
+
+    <!-- Active Faults / Warnings Banner -->
+    <section id="alertsBox" class="alerts-box">
+      <div class="alerts-title" id="alertsTitle">🚨 รายการผิดปกติที่ต้องตรวจสอบ</div>
+      <div class="alerts-list" id="alertsList"></div>
+    </section>
+
+    <!-- Key Metrics Strip -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Historical Trend Charts (_bitelogs CSV) -->
+    <section class="trend-panel" id="trendPanel">
+      <div class="trend-head">
+        <h2>📈 กราฟแนวโน้มย้อนหลัง (จากคลัง <code>_bitelogs</code> CSV)</h2>
+        <div class="trend-controls">
+          <input type="date" id="trendDateInput" title="เลือกวันที่ย้อนหลัง" />
+          <button type="button" class="capsule" id="loadTrendBtn">โหลดกราฟ</button>
+          <label class="capsule" title="เลือกไฟล์ YYYYMMDD.csv จากเครื่องเพื่อดูกราฟทันที">
+            📂 เลือก CSV
+            <input type="file" id="localCsvInput" accept=".csv,text/csv" style="display:none;" />
+          </label>
+        </div>
+      </div>
+      <div class="trend-grid">
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>TX VSWR</span>
+            <small>เกณฑ์เตือน &gt; 1.5</small>
+          </div>
+          <div class="chart-box"><canvas id="chartVswr"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>Magnetron Temp (hvps_mag_temp)</span>
+            <small>เกณฑ์เตือน &gt; 65°C</small>
+          </div>
+          <div class="chart-box"><canvas id="chartMagTemp"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>อุณหภูมิระบบ (Tank / RX / TX Cab / Hotbox)</span>
+            <small>°C (ICT)</small>
+          </div>
+          <div class="chart-box"><canvas id="chartSysTemps"></canvas></div>
+        </div>
+      </div>
+      <div class="trend-note">
+        <span id="trendStatusText">รอโหลดข้อมูล CSV จาก _bitelogs หรือเลือกไฟล์ .csv</span>
+        <span id="trendPointsCount">-</span>
+      </div>
+    </section>
+
+    <!-- 8 BITE Groups -->
+    <div class="section-head">
+      <h2>กลุ่มอุปกรณ์ย่อย (BITE Groups)</h2>
+      <button id="clearGroupBtn" class="capsule" style="display:none;">แสดงทุกกลุ่ม</button>
+    </div>
+    <section class="groups-grid" id="groupsGrid"></section>
+
+    <!-- Sensor Table -->
+    <section class="panel">
+      <div class="toolbar">
+        <div class="filter-pills" id="statusFilters">
+          <button class="pill-btn active" data-filter="all">ทั้งหมด</button>
+          <button class="pill-btn" data-filter="fault">เฉพาะ Fault</button>
+          <button class="pill-btn" data-filter="ok">ปกติ</button>
+          <button class="pill-btn" data-filter="ignored">ถูกยกเว้น</button>
+        </div>
+        <input type="search" id="searchInput" class="search-input" placeholder="ค้นหาชื่อพารามิเตอร์หรือกลุ่ม..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>กลุ่ม</th>
+              <th>พารามิเตอร์</th>
+              <th>ค่าล่าสุด</th>
+              <th>สถานะ</th>
+              <th>เวลา (ICT)</th>
+            </tr>
+          </thead>
+          <tbody id="sensorTbody">
+            <tr><td colspan="5" class="empty-state">กำลังโหลดข้อมูล bite_latest.json ...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>ตั้งค่าแหล่งข้อมูล (bite_latest.json)</h3>
+      <p>ระบบจะดึงลิงก์ Cloudflare Tunnel อัตโนมัติจาก <code>sira998tt/radar-dashboard/main/data.json</code> อยู่แล้ว หากต้องการบังคับชี้ URL เองให้กรอกด้านล่าง (ปล่อยว่างเพื่อใช้โหมด Auto-Sync)</p>
+      <input type="text" id="apiUrlInput" placeholder="ปล่อยว่าง = Auto-Sync จาก radar-dashboard/data.json" />
+      <div class="modal-actions">
+        <button id="cancelSettingsBtn" class="capsule">ยกเลิก</button>
+        <button id="saveSettingsBtn" class="btn-primary">บันทึกและโหลดใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIG: ซิงก์ลิงก์ Cloudflare Tunnel ล่าสุดจาก radar-dashboard/data.json อัตโนมัติ
+    // =========================================================================
+    const RADAR_DATA_JSON_URL = "https://raw.githubusercontent.com/sira998tt/radar-dashboard/main/data.json";
+    const REFRESH_SECONDS = 60;
+    let cachedTunnelBase = "";
+
+    const GROUP_META = {
+      tx:   { title: "TX",   desc: "Transmitter / RF Switch" },
+      hvps: { title: "HVPS", desc: "High Voltage Power Supply" },
+      rx:   { title: "RX",   desc: "Receiver / Temp & Humidity" },
+      ped:  { title: "PED",  desc: "Pedestal / Az-El Servo" },
+      rcu:  { title: "RCU",  desc: "Radar Control Unit / Netmon" },
+      mrp:  { title: "MRP",  desc: "Micro Radar Processor" },
+      sys:  { title: "SYS",  desc: "System Interlocks & E-Stop" },
+      tsg:  { title: "TSG",  desc: "Test Signal Generator" },
+    };
+
+    let appData = null;
+    let selectedSite = null;
+    let selectedGroup = null; // null = all
+    let statusFilter = "all";
+    let searchQuery = "";
+    let timerLeft = REFRESH_SECONDS;
+
+    const $ = (id) => document.getElementById(id);
+
+    async function syncRadarTunnelUrl(force = false) {
+      if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+        cachedTunnelBase = `http://${location.hostname}:8080`;
+        return cachedTunnelBase;
+      }
+      if (cachedTunnelBase && !force) return cachedTunnelBase;
+      try {
+        const res = await fetch(`${RADAR_DATA_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.archive_base_url) {
+            cachedTunnelBase = data.archive_base_url.replace(/\/$/, "");
+            return cachedTunnelBase;
+          }
+        }
+      } catch (e) {}
+      return cachedTunnelBase;
+    }
+
+    async function resolveBiteApiUrl(forceSync = false) {
+      const qs = new URLSearchParams(location.search).get("api");
+      if (qs) return { url: qs, mode: "Query Param" };
+      const manual = (localStorage.getItem("bite_api_url") || "").trim();
+      if (manual) return { url: manual, mode: "Manual API" };
+      const tunnelBase = await syncRadarTunnelUrl(forceSync);
+      if (tunnelBase) return { url: `${tunnelBase}/api/bite/latest`, mode: "Cloudflare Tunnel" };
+      return { url: "./bite_latest.json", mode: "Local JSON" };
+    }
+
+    const urlParams = new URLSearchParams(location.search);
+    const isEmbedMode = urlParams.get("embed") === "1" || (window.self !== window.top);
+    const requestedSite = (urlParams.get("site") || "").trim().toUpperCase();
+    if (isEmbedMode) {
+      document.body.classList.add("embed-mode");
+    }
+
+    function applyTheme(theme) {
+      const t = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      $("themeBtn").textContent = t === "dark" ? "🌙" : "☀️";
+    }
+
+    // Theme handling (รองรับ ?theme=dark|light และซิงก์จากหน้าหลักผ่าน postMessage)
+    function initTheme() {
+      const qsTheme = urlParams.get("theme");
+      const saved = qsTheme || localStorage.getItem("bite_theme") || localStorage.getItem("theme") || "dark";
+      applyTheme(saved);
+    }
+    $("themeBtn").addEventListener("click", () => {
+      const curr = document.documentElement.getAttribute("data-theme");
+      const next = curr === "dark" ? "light" : "dark";
+      applyTheme(next);
+      localStorage.setItem("bite_theme", next);
+    });
+
+    window.addEventListener("message", (event) => {
+      if (!event.data || typeof event.data !== "object") return;
+      if (event.data.type === "SET_THEME" && event.data.theme) {
+        applyTheme(event.data.theme);
+      } else if (event.data.type === "SELECT_SITE" && event.data.site && appData && appData.sites[event.data.site]) {
+        selectedSite = event.data.site;
+        selectedGroup = null;
+        $("siteSelect").value = selectedSite;
+        renderAll();
+      } else if (event.data.type === "FORCE_REFRESH") {
+        fetchData();
+      }
+    });
+
+    // Settings Modal
+    $("settingsBtn").addEventListener("click", () => {
+      $("apiUrlInput").value = localStorage.getItem("bite_api_url") || "";
+      $("settingsModal").classList.add("open");
+    });
+    $("cancelSettingsBtn").addEventListener("click", () => $("settingsModal").classList.remove("open"));
+    $("saveSettingsBtn").addEventListener("click", () => {
+      const val = $("apiUrlInput").value.trim();
+      if (val) localStorage.setItem("bite_api_url", val);
+      else localStorage.removeItem("bite_api_url");
+      $("settingsModal").classList.remove("open");
+      fetchData();
+    });
+
+    // Filters & Search
+    $("statusFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      document.querySelectorAll("#statusFilters .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      statusFilter = btn.dataset.filter;
+      renderTable();
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderTable();
+    });
+
+    $("clearGroupBtn").addEventListener("click", () => {
+      selectedGroup = null;
+      renderGroups();
+      renderTable();
+    });
+
+    $("siteSelect").addEventListener("change", (e) => {
+      selectedSite = e.target.value;
+      selectedGroup = null;
+      renderAll();
+    });
+
+    $("refreshBtn").addEventListener("click", () => fetchData());
+
+    function fmtNum(val, decimals = 2) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return val;
+      return Number.isInteger(n) ? String(n) : n.toFixed(decimals);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function fetchData(forceTunnelRefresh = false) {
+      timerLeft = REFRESH_SECONDS;
+      let target = await resolveBiteApiUrl(forceTunnelRefresh);
+      let baseUrl = target.url;
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      let url = `${baseUrl}${sep}_t=${Date.now()}`;
+
+      try {
+        let res = await fetch(url, { cache: "no-store" });
+        // หากท่อ Cloudflare เดิมหลุด/เปลี่ยนหลังรีสตาร์ต CT 102 ให้ลองซิงก์ data.json ใหม่ 1 รอบอัตโนมัติ
+        if (!res.ok && !forceTunnelRefresh && target.mode === "Cloudflare Tunnel") {
+          target = await resolveBiteApiUrl(true);
+          baseUrl = target.url;
+          const sep2 = baseUrl.includes("?") ? "&" : "?";
+          res = await fetch(`${baseUrl}${sep2}_t=${Date.now()}`, { cache: "no-store" });
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        appData = await res.json();
+        $("metaTunnel").textContent = target.mode;
+
+        const siteCodes = Object.keys(appData.sites || {});
+        if (!siteCodes.length) throw new Error("ไม่พบข้อมูลสถานีใน bite_latest.json");
+
+        if (!selectedSite || !appData.sites[selectedSite]) {
+          selectedSite = (requestedSite && appData.sites[requestedSite]) ? requestedSite : siteCodes[0];
+        }
+
+        const sel = $("siteSelect");
+        sel.innerHTML = siteCodes.map(code => {
+          const s = appData.sites[code];
+          return `<option value="${escapeHtml(code)}" ${code === selectedSite ? "selected" : ""}>${escapeHtml(s.label || code)}</option>`;
+        }).join("");
+
+        renderAll();
+      } catch (err) {
+        $("overallStatus").className = "status-pill fault";
+        $("overallStatus").innerHTML = `<span class="dot"></span> เชื่อมต่อไม่ได้`;
+        $("sensorTbody").innerHTML = `
+          <tr><td colspan="5" class="empty-state">
+            ไม่สามารถโหลดข้อมูลจาก <code>${escapeHtml(baseUrl)}</code> ได้ (${escapeHtml(err.message)})<br/>
+            กดปุ่ม <b>API</b> ด้านขวาบนเพื่อระบุ URL ของ <code>bite_latest.json</code> หรือตรวจสอบ CORS / Cloudflare Tunnel
+          </td></tr>`;
+      }
+    }
+
+    function getAllSensorsFlat(site) {
+      const list = [];
+      for (const [grp, items] of Object.entries(site.groups || {})) {
+        for (const item of items) {
+          list.push({ ...item, group: grp });
+        }
+      }
+      return list;
+    }
+
+    function renderAll() {
+      if (!appData || !selectedSite) return;
+      const site = appData.sites[selectedSite];
+      const allSensors = getAllSensorsFlat(site);
+      const sensorMap = Object.fromEntries(allSensors.map(s => [s.name, s]));
+      const warnList = Object.entries(site.warnings || {});
+
+      // Meta bar
+      $("metaFile").textContent = appData.source_file || "-";
+      $("metaSnapshot").textContent = site.last_snapshot_th || "-";
+      $("metaAge").textContent = site.age_minutes != null ? `${site.age_minutes} นาทีที่แล้ว` : "-";
+      $("metaUpdated").textContent = appData.updated_at_th || "-";
+
+      // Overall status pill
+      const pill = $("overallStatus");
+      if (site.maint_mode) {
+        pill.className = "status-pill muted";
+        pill.innerHTML = `<span class="dot"></span> โหมดซ่อมบำรุง`;
+      } else if (site.is_stale) {
+        pill.className = "status-pill warn";
+        pill.innerHTML = `<span class="dot pulse"></span> ข้อมูลค้าง (${site.age_minutes ?? "?"} น.)`;
+      } else if (site.active_fault_count > 0) {
+        pill.className = "status-pill fault";
+        pill.innerHTML = `<span class="dot pulse"></span> FAULT (${site.active_fault_count})`;
+      } else if (warnList.length > 0) {
+        pill.className = "status-pill warn";
+        pill.innerHTML = `<span class="dot pulse"></span> WARNING (${warnList.length})`;
+      } else {
+        pill.className = "status-pill ok";
+        pill.innerHTML = `<span class="dot"></span> ปกติทั้งหมด`;
+      }
+
+      // Alerts Banner
+      const activeFaults = allSensors.filter(s => s.faulted && !s.ignored);
+      const alertsBox = $("alertsBox");
+      if (activeFaults.length > 0 || warnList.length > 0) {
+        alertsBox.style.display = "block";
+        alertsBox.className = activeFaults.length > 0 ? "alerts-box" : "alerts-box warn-only";
+        $("alertsTitle").textContent = activeFaults.length > 0
+          ? `🚨 พบ Fault ${activeFaults.length} รายการ` + (warnList.length ? ` และ Warning ${warnList.length} รายการ` : "")
+          : `⚠️ พบค่าเกินเกณฑ์เฝ้าระวัง ${warnList.length} รายการ`;
+
+        const chips = [];
+        for (const f of activeFaults) {
+          chips.push(`
+            <div class="alert-chip">
+              <span class="badge fault">${escapeHtml(f.group.toUpperCase())}</span>
+              <code>${escapeHtml(f.name)}</code>
+              <span>= ${escapeHtml(f.value)}</span>
+            </div>`);
+        }
+        for (const [name, w] of warnList) {
+          chips.push(`
+            <div class="alert-chip warn">
+              <span class="badge warn">WARN</span>
+              <span>${escapeHtml(w.label)}</span>
+              <code>${escapeHtml(w.value)}${escapeHtml(w.unit)}</code>
+            </div>`);
+        }
+        $("alertsList").innerHTML = chips.join("");
+      } else {
+        alertsBox.style.display = "none";
+      }
+
+      // KPI Strip
+      const kpis = [
+        {
+          label: "Active Faults",
+          val: `${site.active_fault_count}`,
+          sub: `จากทั้งหมด ${site.total_sensors} พารามิเตอร์`,
+          cls: site.active_fault_count > 0 ? "fault" : "ok"
+        },
+        {
+          label: "TX VSWR",
+          val: sensorMap.tx_vswr ? fmtNum(sensorMap.tx_vswr.value, 3) : "-",
+          sub: "tx_vswr",
+          cls: site.warnings?.tx_vswr ? "warn" : ""
+        },
+        {
+          label: "HVPS Fwd Power",
+          val: sensorMap.hvps_Fwd_Pwr_dBm ? `${fmtNum(sensorMap.hvps_Fwd_Pwr_dBm.value, 2)} dBm` : "-",
+          sub: "hvps_Fwd_Pwr_dBm",
+          cls: site.warnings?.hvps_Fwd_Pwr_dBm ? "warn" : ""
+        },
+        {
+          label: "HVPS Tank Temp",
+          val: sensorMap.hvps_tank_temp ? `${fmtNum(sensorMap.hvps_tank_temp.value, 1)} °C` : "-",
+          sub: "hvps_tank_temp",
+          cls: site.warnings?.hvps_tank_temp ? "warn" : ""
+        },
+        {
+          label: "RX Temp / Hum",
+          val: (sensorMap.rx_temp && sensorMap.rx_humidity)
+            ? `${fmtNum(sensorMap.rx_temp.value, 1)}°C / ${fmtNum(sensorMap.rx_humidity.value, 0)}%`
+            : "-",
+          sub: "rx_temp / rx_humidity",
+          cls: (site.warnings?.rx_temp || site.warnings?.rx_humidity) ? "warn" : ""
+        },
+      ];
+
+      $("kpiGrid").innerHTML = kpis.map(k => `
+        <div class="kpi-card">
+          <div class="kpi-label">${escapeHtml(k.label)}</div>
+          <div class="kpi-val ${k.cls}">${escapeHtml(k.val)}</div>
+          <div class="kpi-sub">${escapeHtml(k.sub)}</div>
+        </div>
+      `).join("");
+
+      renderGroups();
+      renderTable();
+    }
+
+    function renderGroups() {
+      const site = appData.sites[selectedSite];
+      const entries = Object.entries(site.groups || {}).map(([grp, items]) => {
+        const faults = items.filter(i => i.faulted && !i.ignored).length;
+        const ignored = items.filter(i => i.faulted && i.ignored).length;
+        return { grp, items, faults, ignored };
+      });
+
+      // ดันกลุ่มที่มี Fault ขึ้นบนสุดอัตโนมัติ
+      entries.sort((a, b) => (b.faults - a.faults) || a.grp.localeCompare(b.grp));
+
+      $("clearGroupBtn").style.display = selectedGroup ? "inline-flex" : "none";
+
+      $("groupsGrid").innerHTML = entries.map(e => {
+        const meta = GROUP_META[e.grp] || { title: e.grp.toUpperCase(), desc: "BITE Group" };
+        const badgeHtml = e.faults > 0
+          ? `<span class="badge fault">${e.faults} FAULT</span>`
+          : `<span class="badge ok">OK</span>`;
+        const isActive = selectedGroup === e.grp ? "active" : "";
+        const faultCls = e.faults > 0 ? "has-fault" : "";
+
+        return `
+          <div class="group-card ${faultCls} ${isActive}" data-group="${escapeHtml(e.grp)}">
+            <div class="group-top">
+              <span class="group-code">${escapeHtml(meta.title)}</span>
+              ${badgeHtml}
+            </div>
+            <div class="group-desc">${escapeHtml(meta.desc)}</div>
+            <div class="group-stats">
+              <span>${e.items.length} พารามิเตอร์</span>
+              ${e.ignored > 0 ? `<span>ยกเว้น ${e.ignored}</span>` : `<span>คลิกดูรายการ</span>`}
+            </div>
+          </div>`;
+      }).join("");
+
+      document.querySelectorAll(".group-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const g = card.dataset.group;
+          selectedGroup = (selectedGroup === g) ? null : g;
+          renderGroups();
+          renderTable();
+        });
+      });
+    }
+
+    function renderTable() {
+      if (!appData || !selectedSite) return;
+      const site = appData.sites[selectedSite];
+      let rows = getAllSensorsFlat(site);
+
+      if (selectedGroup) {
+        rows = rows.filter(r => r.group === selectedGroup);
+      }
+
+      if (statusFilter === "fault") {
+        rows = rows.filter(r => r.faulted && !r.ignored);
+      } else if (statusFilter === "ok") {
+        rows = rows.filter(r => !r.faulted);
+      } else if (statusFilter === "ignored") {
+        rows = rows.filter(r => r.ignored);
+      }
+
+      if (searchQuery) {
+        rows = rows.filter(r =>
+          r.name.toLowerCase().includes(searchQuery) ||
+          r.group.toLowerCase().includes(searchQuery) ||
+          String(r.value).toLowerCase().includes(searchQuery)
+        );
+      }
+
+      // เรียงให้ Fault ขึ้นบนสุด
+      rows.sort((a, b) => {
+        const aScore = (a.faulted && !a.ignored) ? 0 : (a.ignored ? 1 : 2);
+        const bScore = (b.faulted && !b.ignored) ? 0 : (b.ignored ? 1 : 2);
+        if (aScore !== bScore) return aScore - bScore;
+        return a.group.localeCompare(b.group) || a.name.localeCompare(b.name);
+      });
+
+      if (!rows.length) {
+        $("sensorTbody").innerHTML = `<tr><td colspan="5" class="empty-state">ไม่พบพารามิเตอร์ที่ตรงตามเงื่อนไข</td></tr>`;
+        return;
+      }
+
+      $("sensorTbody").innerHTML = rows.map(r => {
+        let badge = `<span class="badge ok">OK</span>`;
+        let rowCls = "";
+        if (r.faulted && !r.ignored) {
+          badge = `<span class="badge fault">FAULT</span>`;
+          rowCls = "row-fault";
+        } else if (r.ignored) {
+          badge = `<span class="badge muted">MUTED</span>`;
+        }
+        return `
+          <tr class="${rowCls}">
+            <td><span class="mono" style="font-weight:700;">${escapeHtml(r.group.toUpperCase())}</span></td>
+            <td class="mono">${escapeHtml(r.name)}</td>
+            <td class="mono">${escapeHtml(r.value)}</td>
+            <td>${badge}</td>
+            <td class="mono" style="color:var(--text-muted);font-size:0.78rem;">${escapeHtml(r.time_th || "-")}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    // Countdown loop
+    setInterval(() => {
+      timerLeft -= 1;
+      if (timerLeft <= 0) {
+        fetchData();
+      }
+      $("countdown").textContent = `${timerLeft}s`;
+    }, 1000);
+
+    initTheme();
+    fetchData();
+    loadTrendFromArchive();
+
+    // =========================================================================
+    // HISTORICAL TREND CHARTS (_bitelogs CSV)
+    // =========================================================================
+    const trendCharts = {};
+
+    function defaultUtcDateStr() {
+      const now = new Date();
+      const y = now.getUTCFullYear();
+      const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(now.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          out.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    function parseBiteHistoryCsv(csvText, targetSite) {
+      const lines = csvText.split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return null;
+      const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+      const idxSite = headers.indexOf("site");
+      const idxName = headers.indexOf("name");
+      const idxVal = headers.indexOf("value");
+      const idxTime = headers.indexOf("time");
+      if (idxName === -1 || idxVal === -1 || idxTime === -1) return null;
+
+      const wanted = new Set([
+        "tx_vswr",
+        "hvps_mag_temp",
+        "hvps_tank_temp",
+        "rx_temp",
+        "tx_cab_temp",
+        "tx_hotbox_temp",
+      ]);
+
+      const series = {};
+      for (const k of wanted) series[k] = [];
+
+      const siteFilter = (targetSite || "").toUpperCase();
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        const name = (cols[idxName] || "").trim();
+        if (!wanted.has(name)) continue;
+        if (siteFilter && idxSite !== -1) {
+          const rowSite = (cols[idxSite] || "").split(":")[0].trim().toUpperCase();
+          if (rowSite && rowSite !== siteFilter) continue;
+        }
+        const num = Number((cols[idxVal] || "").trim());
+        if (Number.isNaN(num)) continue;
+        const rawTime = (cols[idxTime] || "").trim();
+        // แปลงเวลา CSV (UTC) เป็น ICT (+7 ชม.) เพื่อแสดงผล
+        const parsedUtc = new Date(rawTime.replace(" ", "T") + "Z");
+        const label = Number.isNaN(parsedUtc.getTime())
+          ? rawTime
+          : new Date(parsedUtc.getTime() + 7 * 3600 * 1000).toISOString().slice(5, 16).replace("T", " ");
+        series[name].push({ x: label, y: num });
+      }
+
+      // Downsample ถ้าจุดเยอะเกิน 400 จุดต่อเส้น เพื่อช่วยให้กราฟลื่นบนมือถือ
+      const maxPts = 400;
+      for (const k of wanted) {
+        const arr = series[k];
+        if (arr.length > maxPts) {
+          const step = Math.ceil(arr.length / maxPts);
+          series[k] = arr.filter((_, idx) => idx % step === 0);
+        }
+      }
+      return series;
+    }
+
+    function upsertLineChart(canvasId, datasets, yMin, yMax) {
+      const ctx = $(canvasId);
+      if (!ctx || typeof Chart === "undefined") return;
+      if (trendCharts[canvasId]) {
+        trendCharts[canvasId].destroy();
+      }
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const gridColor = isLight ? "rgba(15,23,42,0.10)" : "rgba(148,163,184,0.16)";
+      const tickColor = isLight ? "#475569" : "#94a3b8";
+
+      trendCharts[canvasId] = new Chart(ctx, {
+        type: "line",
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: tickColor, boxWidth: 12, font: { size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: tickColor, maxTicksLimit: 7, font: { size: 10 } },
+              grid: { color: gridColor }
+            },
+            y: {
+              min: yMin,
+              max: yMax,
+              ticks: { color: tickColor, font: { size: 10 } },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTrendCharts(series, sourceLabel) {
+      const vswrPts = series.tx_vswr || [];
+      const magPts = series.hvps_mag_temp || [];
+      const tankPts = series.hvps_tank_temp || [];
+      const rxPts = series.rx_temp || [];
+      const cabPts = series.tx_cab_temp || [];
+      const hotPts = series.tx_hotbox_temp || [];
+
+      const vswrLabels = vswrPts.map(p => p.x);
+      upsertLineChart("chartVswr", [
+        {
+          label: "tx_vswr",
+          data: vswrPts.map(p => p.y),
+          borderColor: "#38bdf8",
+          backgroundColor: "rgba(56,189,248,0.15)",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.2,
+        },
+        {
+          label: "Limit 1.5",
+          data: vswrLabels.map(() => 1.5),
+          borderColor: "#ef4444",
+          borderDash: [5, 5],
+          borderWidth: 1.5,
+          pointRadius: 0,
+        }
+      ], 0.8, undefined);
+      if (trendCharts.chartVswr) trendCharts.chartVswr.data.labels = vswrLabels;
+      trendCharts.chartVswr?.update();
+
+      const magLabels = magPts.map(p => p.x);
+      upsertLineChart("chartMagTemp", [
+        {
+          label: "hvps_mag_temp (°C)",
+          data: magPts.map(p => p.y),
+          borderColor: "#f59e0b",
+          backgroundColor: "rgba(245,158,11,0.15)",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.2,
+        },
+        {
+          label: "Limit 65°C",
+          data: magLabels.map(() => 65),
+          borderColor: "#ef4444",
+          borderDash: [5, 5],
+          borderWidth: 1.5,
+          pointRadius: 0,
+        }
+      ], undefined, undefined);
+      if (trendCharts.chartMagTemp) trendCharts.chartMagTemp.data.labels = magLabels;
+      trendCharts.chartMagTemp?.update();
+
+      const tempBase = tankPts.length >= rxPts.length ? tankPts : rxPts;
+      const tempLabels = tempBase.map(p => p.x);
+      upsertLineChart("chartSysTemps", [
+        { label: "hvps_tank_temp", data: tankPts.map(p => p.y), borderColor: "#fb923c", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
+        { label: "rx_temp", data: rxPts.map(p => p.y), borderColor: "#22c55e", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
+        { label: "tx_cab_temp", data: cabPts.map(p => p.y), borderColor: "#a78bfa", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
+        { label: "tx_hotbox_temp", data: hotPts.map(p => p.y), borderColor: "#f43f5e", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
+      ], undefined, undefined);
+      if (trendCharts.chartSysTemps) trendCharts.chartSysTemps.data.labels = tempLabels;
+      trendCharts.chartSysTemps?.update();
+
+      const totalPts = vswrPts.length + magPts.length + tankPts.length + rxPts.length + cabPts.length + hotPts.length;
+      $("trendStatusText").textContent = `แหล่งข้อมูล: ${sourceLabel}`;
+      $("trendPointsCount").textContent = `จุดข้อมูลรวม ${totalPts.toLocaleString()} จุด`;
+    }
+
+    async function loadTrendFromArchive() {
+      const dateVal = ($("trendDateInput").value || defaultUtcDateStr()).replace(/-/g, "");
+      const site = selectedSite || requestedSite || "STP";
+      $("trendStatusText").textContent = `กำลังโหลด ${site}/${dateVal}.csv จาก _bitelogs...`;
+
+      const tunnelBase = await syncRadarTunnelUrl();
+      const candidates = [];
+      if (tunnelBase) {
+        candidates.push(`${tunnelBase}/api/bite/archive/${encodeURIComponent(site)}/${dateVal}.csv`);
+        candidates.push(`${tunnelBase}/api/bite/history?site=${encodeURIComponent(site)}&date=${dateVal}`);
+      }
+      candidates.push(`./_bitelogs/${encodeURIComponent(site)}/${dateVal}.csv`);
+
+      for (const url of candidates) {
+        try {
+          const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}_t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) continue;
+          const text = await res.text();
+          const series = parseBiteHistoryCsv(text, site);
+          if (series) {
+            renderTrendCharts(series, `${site}/${dateVal}.csv`);
+            return;
+          }
+        } catch (e) {}
+      }
+      $("trendStatusText").textContent = `ยังเปิด ${site}/${dateVal}.csv ผ่าน API ไม่ได้ — กด "📂 เลือก CSV" เพื่อเปิดไฟล์จาก _bitelogs ได้ทันที`;
+    }
+
+    $("trendDateInput").value = defaultUtcDateStr();
+    $("loadTrendBtn").addEventListener("click", () => loadTrendFromArchive());
+    $("localCsvInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const series = parseBiteHistoryCsv(text, selectedSite || requestedSite || "STP");
+      if (series) {
+        renderTrendCharts(series, file.name);
+      } else {
+        $("trendStatusText").textContent = `ไฟล์ ${file.name} มีรูปแบบคอลัมน์ไม่ตรงกับ BITE CSV`;
+      }
+    });
+
+  </script>
+</body>
+</html>
