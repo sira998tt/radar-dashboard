@@ -1,5 +1,5 @@
 {
-  "last_update": "23/12/2026 12:32:48",
+  "last_update": "23/12/2026 12:49:24",
   "archive_base_url": "https://reserve-galleries-roll-secrets.trycloudflare.com",
   "recent_events": [
     "🔴 สทิงพระ (Loop) เริ่มค้าง (12:08 น.)",
@@ -21,7 +21,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_latest.jpg",
-      "delay_mins": 23
+      "delay_mins": 40
     },
     {
       "id": "STP_HQ",
@@ -30,7 +30,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 36
+      "delay_mins": 53
     },
     {
       "id": "STP_LOOP",
@@ -39,7 +39,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stploop.gif",
-      "delay_mins": 23
+      "delay_mins": 40
     },
     {
       "id": "STP_HQ_LOOP",
@@ -48,7 +48,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 36
+      "delay_mins": 53
     },
     {
       "id": "NRT",
@@ -57,7 +57,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "NRT_HQ",
@@ -66,7 +66,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_HQ_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "NRT_LOOP",
@@ -75,7 +75,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "NRT_HQ_LOOP",
@@ -84,7 +84,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtHQloop.gif",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "HYI",
