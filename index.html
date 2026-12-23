@@ -238,6 +238,39 @@
             white-space: pre-wrap; overflow-x: auto; color: var(--text-main);
         }
 
+        .st-link.bite-btn { background-color: #0284c7; flex: 0 0 auto; padding: 8px 11px; }
+        .st-link.bite-btn:hover { background-color: #0369a1; }
+        .st-link.bite-btn.bite-fault { background-color: #dc2626; animation: pillPulse 2s infinite; }
+        .st-link.bite-btn.bite-warn { background-color: #d97706; }
+
+        .control-btn.bite-top-ok { border: 1.5px solid #22c55e; }
+        .control-btn.bite-top-warn { border: 1.5px solid #f59e0b; background-color: var(--warning-bg); }
+        .control-btn.bite-top-fault { border: 1.5px solid #ef4444; background-color: var(--critical-bg); animation: pillPulse 2s infinite; }
+
+        /* 🔧 หน้าต่าง Modal ดูระบบ BITE (Embed bite.html) */
+        .bite-modal-box {
+            max-width: 1180px;
+            width: 96vw;
+            height: 90vh;
+            max-height: 92vh;
+            padding: 14px 16px;
+        }
+        .bite-iframe-wrap {
+            flex: 1;
+            width: 100%;
+            min-height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--bar-bg);
+            background: #0b1120;
+        }
+        .bite-iframe-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
         @media (max-width: 900px) {
             body { padding: 18px; }
             .top-controls { justify-content: center; gap: 6px; margin-bottom: 12px; }
@@ -264,6 +297,7 @@
     <button id="ackBtn">🛑 ปิดเสียงเตือน (รับทราบ)</button>
 
     <div class="top-controls">
+        <button class="control-btn" id="biteOpenBtn" title="ดูสถานะ EEC Radar BITE Monitor" onclick="openBiteModal('STP')">🔧 BITE</button>
         <button class="control-btn" id="clutterOpenBtn" title="วิเคราะห์สัญญาณรบกวน Clutter & AI" onclick="openClutterModal('STP_HQ')">📡 Clutter AI</button>
         <button class="control-btn" id="tvToggle" title="เปิดโหมดเต็มจอสำหรับทีวี">📺 โหมดทีวี</button>
         <button class="control-btn" id="viewToggle" title="สลับมุมมองแผนที่/การ์ด">🗺️ แผนที่</button>
@@ -413,6 +447,22 @@
         </div>
     </div>
 
+    <!-- 🔧 หน้าต่าง Modal สำหรับดู EEC Radar BITE Monitor -->
+    <div class="modal-overlay" id="biteModal" onclick="if(event.target === this) closeBiteModal()">
+        <div class="modal-box bite-modal-box">
+            <div class="modal-header">
+                <h3 id="biteModalTitle">🔧 EEC Radar BITE Monitor</h3>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <a id="biteOpenNewTabBtn" href="./bite.html" target="_blank" class="p-btn" style="text-decoration:none;">↗️ เปิดเต็มหน้า</a>
+                    <button class="modal-close" onclick="closeBiteModal()">✕</button>
+                </div>
+            </div>
+            <div class="bite-iframe-wrap">
+                <iframe id="biteIframe" src="" title="EEC Radar BITE Monitor"></iframe>
+            </div>
+        </div>
+    </div>
+
     <script>
         const toggleBtn = document.getElementById('themeToggle');
 
@@ -425,6 +475,14 @@
             // แจ้งหน้าหลัก (map.html) ให้เปลี่ยนสีแถบเมนูด้านล่างและหน้า AWS ตามทันที
             if (notifyParent && window.parent !== window) {
                 window.parent.postMessage({ type: 'THEME_CHANGED', theme: isDark ? 'dark' : 'light' }, '*');
+            }
+
+            // ซิงก์ธีมไปยังหน้าต่าง Popup BITE (หากเปิดอยู่)
+            const biteFrame = document.getElementById('biteIframe');
+            if (biteFrame && biteFrame.contentWindow) {
+                try {
+                    biteFrame.contentWindow.postMessage({ type: 'SET_THEME', theme: isDark ? 'dark' : 'light' }, '*');
+                } catch (_) {}
             }
         }
 
@@ -694,6 +752,7 @@
                     if (info && info.ok) {
                         archiveBaseUrl = urlToTest;
                         setArchiveBadgeState('online');
+                        fetchBiteStatusSummary();
                         return true;
                     }
                 }
@@ -1199,7 +1258,109 @@
                     clearInterval(timerInterval);
                     txt.innerText = "กำลังสแกนและดึงข้อมูลใหม่...";
                     bar.style.width = '0%';
-                    fetchData();
+                    // -----------------------------------------
+        // 🔧 ระบบสถานะสดและ Popup หน้าต่าง EEC BITE Monitor
+        // -----------------------------------------
+        let latestBiteSites = {};
+        let biteIframeLoaded = false;
+
+        function openBiteModal(siteCode = 'STP') {
+            const code = (siteCode || 'STP').toUpperCase();
+            const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+            const modal = document.getElementById('biteModal');
+            const iframe = document.getElementById('biteIframe');
+            const openNewTab = document.getElementById('biteOpenNewTabBtn');
+            const titleEl = document.getElementById('biteModalTitle');
+
+            titleEl.textContent = `🔧 EEC Radar BITE Monitor (${code})`;
+            openNewTab.href = `./bite.html?site=${encodeURIComponent(code)}&theme=${theme}`;
+
+            if (!biteIframeLoaded || !iframe.src) {
+                iframe.src = `./bite.html?embed=1&site=${encodeURIComponent(code)}&theme=${theme}`;
+                biteIframeLoaded = true;
+            } else if (iframe.contentWindow) {
+                try {
+                    iframe.contentWindow.postMessage({ type: 'SET_THEME', theme }, '*');
+                    iframe.contentWindow.postMessage({ type: 'SELECT_SITE', site: code }, '*');
+                    iframe.contentWindow.postMessage({ type: 'FORCE_REFRESH' }, '*');
+                } catch (_) {}
+            }
+            modal.classList.add('active');
+        }
+
+        function closeBiteModal() {
+            document.getElementById('biteModal').classList.remove('active');
+        }
+
+        function updateBiteStatusUI(biteData) {
+            const topBtn = document.getElementById('biteOpenBtn');
+            if (!topBtn || !biteData || !biteData.sites) return;
+            latestBiteSites = biteData.sites;
+
+            let totalFaults = 0;
+            let totalWarns = 0;
+            let hasStale = false;
+            const siteCodes = Object.keys(latestBiteSites);
+
+            for (const code of siteCodes) {
+                const s = latestBiteSites[code];
+                if (s.maint_mode) continue;
+                totalFaults += Number(s.active_fault_count || 0);
+                totalWarns += Object.keys(s.warnings || {}).length;
+                if (s.is_stale) hasStale = true;
+
+                // อัปเดตปุ่มบนการ์ดของสถานีนั้นๆ ทันทีโดยไม่ต้องรอรีเฟรชทั้งหน้า
+                const cardBtn = document.querySelector(`.bite-btn[data-bite-site="${code}"]`);
+                if (cardBtn) {
+                    cardBtn.classList.remove('bite-fault', 'bite-warn');
+                    if (s.active_fault_count > 0) {
+                        cardBtn.classList.add('bite-fault');
+                        cardBtn.textContent = `🔴 BITE (${s.active_fault_count})`;
+                    } else if (s.is_stale || Object.keys(s.warnings || {}).length > 0) {
+                        cardBtn.classList.add('bite-warn');
+                        cardBtn.textContent = '🟡 BITE';
+                    } else {
+                        cardBtn.textContent = '🟢 BITE';
+                    }
+                }
+            }
+
+            topBtn.classList.remove('bite-top-ok', 'bite-top-warn', 'bite-top-fault');
+            if (totalFaults > 0) {
+                topBtn.classList.add('bite-top-fault');
+                topBtn.textContent = `🔴 BITE: FAULT (${totalFaults})`;
+            } else if (totalWarns > 0) {
+                topBtn.classList.add('bite-top-warn');
+                topBtn.textContent = `🟡 BITE: เตือน (${totalWarns})`;
+            } else if (hasStale) {
+                topBtn.classList.add('bite-top-warn');
+                topBtn.textContent = `🟠 BITE: ค้าง`;
+            } else if (siteCodes.length > 0) {
+                topBtn.classList.add('bite-top-ok');
+                topBtn.textContent = `🟢 BITE: ปกติ`;
+            }
+        }
+
+        async function fetchBiteStatusSummary() {
+            const baseUrl = getEffectiveArchiveBaseUrl();
+            if (!baseUrl) return;
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 5000);
+                const res = await fetch(`${baseUrl}/api/bite/latest?t=${Date.now()}`, { signal: controller.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.ok) {
+                    updateBiteStatusUI(data);
+                }
+            } catch (_) {}
+        }
+
+        // ดึงสถานะ BITE สดทุก 60 วินาที
+        setInterval(fetchBiteStatusSummary, 60000);
+
+        fetchData();
                 }
             }, 1000);
         }
@@ -1388,12 +1549,32 @@
                             const isLoopCard = st.id.includes('_LOOP');
                             const archiveTarget = st.archive_id || st.id.replace('_LOOP', '');
                             const isHqStaticCard = !isLoopCard && st.id.endsWith('_HQ');
+                            const sitePrefix = st.id.replace('_HQ', '').replace('_LOOP', '');
+                            const hasBiteForSite = isHqStaticCard && (sitePrefix === 'STP' || (latestBiteSites && latestBiteSites[sitePrefix]));
+                            const biteSiteInfo = (latestBiteSites && latestBiteSites[sitePrefix]) || null;
+                            let biteBtnCls = '';
+                            let biteBtnText = '🔧 BITE';
+                            if (biteSiteInfo) {
+                                if (biteSiteInfo.active_fault_count > 0) {
+                                    biteBtnCls = 'bite-fault';
+                                    biteBtnText = `🔴 BITE (${biteSiteInfo.active_fault_count})`;
+                                } else if (biteSiteInfo.is_stale || Object.keys(biteSiteInfo.warnings || {}).length > 0) {
+                                    biteBtnCls = 'bite-warn';
+                                    biteBtnText = '🟡 BITE';
+                                } else {
+                                    biteBtnText = '🟢 BITE';
+                                }
+                            }
+                            const biteCardBtnHtml = hasBiteForSite
+                                ? `<button type="button" class="st-link bite-btn ${biteBtnCls}" data-bite-site="${sitePrefix}" title="ดูสถานะ EEC BITE ของสถานี ${sitePrefix}" onclick="openBiteModal('${sitePrefix}')">${biteBtnText}</button>`
+                                : '';
                             const actionButtonsHtml = isLoopCard
                                 ? `<a href="${st.url}" target="_blank" class="st-link">🎬 ดูภาพเคลื่อนไหว (GIF)</a>`
                                 : (isHqStaticCard
                                     ? `<a href="${st.url}" target="_blank" class="st-link">🔍 ภาพเต็ม</a>
                                        <button type="button" class="st-link playback-btn" onclick="openPlaybackModal('${archiveTarget}')">⏪ ย้อนหลัง</button>
-                                       <button type="button" class="st-link clutter-btn" title="ดูและสั่งวิเคราะห์ Clutter + AI" onclick="openClutterModal('${st.id}')">📡 Clutter</button>`
+                                       <button type="button" class="st-link clutter-btn" title="ดูและสั่งวิเคราะห์ Clutter + AI" onclick="openClutterModal('${st.id}')">📡 Clutter</button>
+                                       ${biteCardBtnHtml}`
                                     : `<a href="${st.url}" target="_blank" class="st-link">🔍 ภาพเต็ม</a>
                                        <button type="button" class="st-link playback-btn" onclick="openPlaybackModal('${archiveTarget}')">⏪ ดูย้อนหลัง</button>`);
 
