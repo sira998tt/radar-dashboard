@@ -1,17 +1,17 @@
 {
-  "last_update": "25/12/2026 04:16:09",
+  "last_update": "25/12/2026 04:32:50",
   "archive_base_url": "https://radar-api.20261950.xyz",
   "recent_events": [
+    "🔴 หาดใหญ่ (HQ Loop) เริ่มค้าง (04:09 น.)",
+    "🔴 หาดใหญ่ (Loop) เริ่มค้าง (04:09 น.)",
+    "🔴 หาดใหญ่ (HQ) เริ่มค้าง (04:09 น.)",
+    "🔴 หาดใหญ่ เริ่มค้าง (04:09 น.)",
     "🟢 สทิงพระ (Loop) กลับมาปกติ (02:53 น.)",
     "🟢 สทิงพระ กลับมาปกติ (02:53 น.)",
     "🔴 สทิงพระ (Loop) เริ่มค้าง (02:07 น.)",
     "🔴 สทิงพระ เริ่มค้าง (02:07 น.)",
     "🔴 สทิงพระ (HQ Loop) เริ่มค้าง (01:27 น.)",
-    "🔴 สทิงพระ (HQ) เริ่มค้าง (01:27 น.)",
-    "🟢 สทิงพระ (HQ Loop) กลับมาปกติ (01:27 น.)",
-    "🟢 สทิงพระ (HQ) กลับมาปกติ (01:27 น.)",
-    "🟢 นราธิวาส (Loop) กลับมาปกติ (21:55 น.)",
-    "🟢 นราธิวาส กลับมาปกติ (21:55 น.)"
+    "🔴 สทิงพระ (HQ) เริ่มค้าง (01:27 น.)"
   ],
   "stations": [
     {
@@ -21,7 +21,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "STP_HQ",
@@ -30,7 +30,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 168
+      "delay_mins": 184
     },
     {
       "id": "STP_LOOP",
@@ -39,7 +39,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stploop.gif",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "STP_HQ_LOOP",
@@ -48,7 +48,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 168
+      "delay_mins": 184
     },
     {
       "id": "NRT",
@@ -90,37 +90,37 @@
       "id": "HYI",
       "archive_id": "HYI",
       "name": "หาดใหญ่",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 23
     },
     {
       "id": "HYI_HQ",
       "archive_id": "HYI_HQ",
       "name": "หาดใหญ่ (HQ)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_HQ_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 23
     },
     {
       "id": "HYI_LOOP",
       "archive_id": "HYI",
       "name": "หาดใหญ่ (Loop)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiLoop.gif",
-      "delay_mins": 6
+      "delay_mins": 23
     },
     {
       "id": "HYI_HQ_LOOP",
       "archive_id": "HYI_HQ",
       "name": "หาดใหญ่ (HQ Loop)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiHQloop.gif",
-      "delay_mins": 6
+      "delay_mins": 23
     },
     {
       "id": "SRT",
@@ -138,7 +138,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_HQ_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "SRT_LOOP",
@@ -156,7 +156,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtHQloop.gif",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "CMP",
@@ -174,7 +174,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmp240_HQ_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "CMP_LOOP",
@@ -192,7 +192,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmpHQloop.gif",
-      "delay_mins": 6
+      "delay_mins": 9
     }
   ]
 }
