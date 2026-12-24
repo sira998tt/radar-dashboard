@@ -1,7 +1,8 @@
 {
-  "last_update": "24/12/2026 11:56:19",
+  "last_update": "24/12/2026 12:09:38",
   "archive_base_url": "https://radar-api.20261950.xyz",
   "recent_events": [
+    "🟡 ชุมพร (HQ) ผิดปกติ ตรวจไม่พบกลุ่มฝน (12:09 น.)",
     "🔴 สทิงพระ (HQ Loop) เริ่มค้าง (10:25 น.)",
     "🔴 สทิงพระ (HQ) เริ่มค้าง (10:25 น.)",
     "🟢 สทิงพระ (HQ Loop) กลับมาปกติ (05:09 น.)",
@@ -10,8 +11,7 @@
     "🟢 สทิงพระ กลับมาปกติ (05:09 น.)",
     "🔴 สทิงพระ (HQ Loop) เริ่มค้าง (04:39 น.)",
     "🔴 สทิงพระ (Loop) เริ่มค้าง (04:39 น.)",
-    "🔴 สทิงพระ (HQ) เริ่มค้าง (04:39 น.)",
-    "🔴 สทิงพระ เริ่มค้าง (04:39 น.)"
+    "🔴 สทิงพระ (HQ) เริ่มค้าง (04:39 น.)"
   ],
   "stations": [
     {
@@ -21,7 +21,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "STP_HQ",
@@ -30,7 +30,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 90
+      "delay_mins": 104
     },
     {
       "id": "STP_LOOP",
@@ -39,7 +39,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stploop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "STP_HQ_LOOP",
@@ -48,7 +48,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 90
+      "delay_mins": 104
     },
     {
       "id": "NRT",
@@ -93,7 +93,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "HYI_HQ",
@@ -102,7 +102,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyi240_HQ_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "HYI_LOOP",
@@ -111,7 +111,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiLoop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "HYI_HQ_LOOP",
@@ -120,7 +120,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/hyi/hyiHQloop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "SRT",
@@ -129,7 +129,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_latest.png",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "SRT_HQ",
@@ -138,7 +138,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srt240_HQ_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "SRT_LOOP",
@@ -147,7 +147,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtloop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "SRT_HQ_LOOP",
@@ -156,14 +156,14 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/srt/srtHQloop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "CMP",
       "archive_id": "CMP",
       "name": "ชุมพร",
-      "status": "online",
-      "warning_detail": "",
+      "status": "warning",
+      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (สุราษฎร์ธานี (HQ)) (โปรดตรวจสอบ)",
       "url": "https://weather.tmd.go.th/cmp/cmp240_latest.jpg",
       "delay_mins": 3
     },
@@ -171,17 +171,17 @@
       "id": "CMP_HQ",
       "archive_id": "CMP_HQ",
       "name": "ชุมพร (HQ)",
-      "status": "online",
-      "warning_detail": "",
+      "status": "warning",
+      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (สุราษฎร์ธานี (HQ)) (โปรดตรวจสอบ)",
       "url": "https://weather.tmd.go.th/cmp/cmp240_HQ_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "CMP_LOOP",
       "archive_id": "CMP",
       "name": "ชุมพร (Loop)",
-      "status": "online",
-      "warning_detail": "",
+      "status": "warning",
+      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (สุราษฎร์ธานี (HQ)) (โปรดตรวจสอบ)",
       "url": "https://weather.tmd.go.th/cmp/cmpLoop.gif",
       "delay_mins": 3
     },
@@ -189,10 +189,10 @@
       "id": "CMP_HQ_LOOP",
       "archive_id": "CMP_HQ",
       "name": "ชุมพร (HQ Loop)",
-      "status": "online",
-      "warning_detail": "",
+      "status": "warning",
+      "warning_detail": "ผิดปกติ ไม่พบกลุ่มฝน • พื้นที่ทับซ้อนพบฝน (สุราษฎร์ธานี (HQ)) (โปรดตรวจสอบ)",
       "url": "https://weather.tmd.go.th/cmp/cmpHQloop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     }
   ]
 }
