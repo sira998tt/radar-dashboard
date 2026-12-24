@@ -1,5 +1,5 @@
 {
-  "last_update": "24/12/2026 22:12:29",
+  "last_update": "24/12/2026 22:25:55",
   "archive_base_url": "https://radar-api.20261950.xyz",
   "recent_events": [
     "🟢 นราธิวาส (Loop) กลับมาปกติ (21:55 น.)",
@@ -30,7 +30,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 706
+      "delay_mins": 720
     },
     {
       "id": "STP_LOOP",
@@ -48,7 +48,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 706
+      "delay_mins": 720
     },
     {
       "id": "NRT",
@@ -57,7 +57,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "NRT_HQ",
@@ -66,7 +66,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_HQ_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "NRT_LOOP",
@@ -75,7 +75,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "NRT_HQ_LOOP",
@@ -84,7 +84,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtHQloop.gif",
-      "delay_mins": 3
+      "delay_mins": 0
     },
     {
       "id": "HYI",
