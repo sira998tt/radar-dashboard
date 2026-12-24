@@ -135,6 +135,16 @@
       border-color: var(--accent);
     }
 
+    .capsule.ai-trigger {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.22));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .capsule.ai-trigger:hover {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(99, 102, 241, 0.34));
+    }
+
     select.capsule {
       appearance: none;
       padding-right: 26px;
@@ -357,46 +367,6 @@
       overflow: hidden;
     }
 
-    .active-group-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 16px;
-      background: rgba(56, 189, 248, 0.14);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    .active-group-bar.show {
-      display: flex;
-    }
-    .active-group-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text);
-    }
-    .active-group-clear {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: var(--pill);
-      padding: 4px 12px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .active-group-clear:hover {
-      border-color: var(--accent);
-      background: var(--bg-hover);
-    }
-    .panel.panel-flash {
-      box-shadow: 0 0 0 2px var(--accent), var(--shadow);
-      transition: box-shadow 0.3s ease;
-    }
-
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -486,11 +456,11 @@
       color: var(--text-muted);
     }
 
-    /* Settings Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -509,7 +479,8 @@
     }
     .modal h3 { font-size: 1rem; margin-bottom: 10px; }
     .modal p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; }
-    .modal input[type="text"] {
+    .modal input[type="text"],
+    .modal input[type="password"] {
       width: 100%;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
@@ -535,7 +506,120 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
+    /* BITE AI Modal */
+    .modal.modal-ai {
+      max-width: 780px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+    .ai-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+    .ai-modal-head h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ai-modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ai-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-pin-input {
+      width: 120px !important;
+      margin-bottom: 0 !important;
+      padding: 6px 10px !important;
+      border-radius: var(--pill) !important;
+    }
+    .ai-status-bar {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .ai-status-bar.running {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--accent);
+    }
+    .ai-status-bar.error {
+      border-color: rgba(239, 68, 68, 0.55);
+      color: var(--fault);
+      background: var(--fault-bg);
+    }
+    .ai-result-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      line-height: 1.72;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+    .ai-result-box.empty {
+      color: var(--text-muted);
+      text-align: center;
+      padding: 24px 16px;
+    }
+    .ai-qa-section {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-qa-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ai-qa-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ai-qa-input {
+      flex: 1;
+      min-width: 220px;
+      margin-bottom: 0 !important;
+      font-family: var(--sans) !important;
+      font-size: 0.86rem !important;
+    }
 
     body.embed-mode {
       padding-bottom: 24px;
@@ -660,6 +744,9 @@
         <span id="overallStatus" class="status-pill muted">
           <span class="dot"></span> กำลังโหลด...
         </span>
+        <button id="biteAiBtn" class="capsule ai-trigger" title="วิเคราะห์แนวโน้มและถาม-ตอบข้อมูล BITE ด้วย Gemini AI">
+          🤖 BITE AI
+        </button>
         <button id="refreshBtn" class="capsule" title="รีเฟรชข้อมูลทันที">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>
@@ -742,11 +829,7 @@
     <section class="groups-grid" id="groupsGrid"></section>
 
     <!-- Sensor Table -->
-    <section class="panel" id="sensorPanel">
-      <div class="active-group-bar" id="activeGroupBar">
-        <span class="active-group-label" id="activeGroupLabel">กำลังแสดง: ทุกกลุ่ม</span>
-        <button type="button" class="active-group-clear" id="clearGroupBannerBtn">✕ ล้างตัวกรอง</button>
-      </div>
+    <section class="panel">
       <div class="toolbar">
         <div class="filter-pills" id="statusFilters">
           <button class="pill-btn active" data-filter="all">ทั้งหมด</button>
@@ -788,9 +871,52 @@
     </div>
   </div>
 
+  <!-- BITE AI Modal -->
+  <div id="biteAiModal" class="modal-backdrop">
+    <div class="modal modal-ai">
+      <div class="ai-modal-head">
+        <h3>
+          🤖 วิเคราะห์ &amp; ถาม-ตอบ BITE AI
+          <span id="biteAiSiteBadge" class="badge ok">STP</span>
+        </h3>
+        <button id="closeBiteAiBtn" class="capsule" title="ปิดหน้าต่าง">✕ ปิด</button>
+      </div>
+
+      <div class="ai-modal-body">
+        <div class="ai-controls-row">
+          <select id="biteAiDaysSelect" class="capsule" title="เลือกช่วงเวลาย้อนหลัง">
+            <option value="7">ย้อนหลัง 7 วัน</option>
+            <option value="14">ย้อนหลัง 14 วัน</option>
+            <option value="30">ย้อนหลัง 30 วัน</option>
+          </select>
+          <input type="password" id="biteAiPinInput" class="ai-pin-input" placeholder="รหัส PIN" style="display:none;" />
+          <button id="runBiteAiBtn" class="btn-primary">✨ วิเคราะห์ใหม่ (ซิงค์ Telegram)</button>
+        </div>
+
+        <div id="biteAiStatusBar" class="ai-status-bar">
+          <span id="biteAiStatusText">กำลังโหลดผลวิเคราะห์ล่าสุด...</span>
+          <span id="biteAiMetaText">-</span>
+        </div>
+
+        <div id="biteAiResultBox" class="ai-result-box empty">
+          ยังไม่มีผลวิเคราะห์ BITE AI สำหรับสถานีนี้ กดปุ่ม "✨ วิเคราะห์ใหม่" หรือพิมพ์ /bite_ai ใน Telegram ได้เลยครับ
+        </div>
+
+        <div class="ai-qa-section">
+          <div class="ai-qa-title">💬 ถาม-ตอบ AI เกี่ยวกับ BITE สถานีนี้</div>
+          <div class="ai-qa-row">
+            <input type="text" id="biteAiQuestionInput" class="ai-qa-input" placeholder="เช่น ช่วง 7 วันมานี้อุณหภูมิ Magnetron แกว่งไหม หรือมี Fault อะไรซ้ำบ่อย?" />
+            <button id="askBiteAiBtn" class="btn-primary">ส่งคำถาม</button>
+          </div>
+          <div id="biteAiAnswerBox" class="ai-result-box" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
-    // CONFIG: ซิงก์ลิงก์ Cloudflare Tunnel ล่าสุดจาก radar-dashboard/data.json อัตโนมัติ
+    // CONFIG: ซิงก์ลิงก์โดเมนถาวร/Cloudflare Tunnel จาก radar-dashboard/data.json อัตโนมัติ
     // =========================================================================
     const RADAR_DATA_JSON_URL = "https://raw.githubusercontent.com/sira998tt/radar-dashboard/main/data.json";
     const REFRESH_SECONDS = 60;
@@ -833,6 +959,14 @@
         }
       } catch (e) {}
       return cachedTunnelBase;
+    }
+
+    async function resolveApiBaseUrl(forceSync = false) {
+      const manual = (localStorage.getItem("bite_api_url") || "").trim();
+      if (manual && manual.includes("/api/bite/latest")) {
+        return manual.replace(/\/api\/bite\/latest.*$/, "").replace(/\/$/, "");
+      }
+      return await syncRadarTunnelUrl(forceSync);
     }
 
     async function resolveBiteApiUrl(forceSync = false) {
@@ -914,18 +1048,17 @@
       renderTable();
     });
 
-    function clearGroupFilter() {
+    $("clearGroupBtn").addEventListener("click", () => {
       selectedGroup = null;
       renderGroups();
       renderTable();
-    }
-    $("clearGroupBtn").addEventListener("click", clearGroupFilter);
-    $("clearGroupBannerBtn").addEventListener("click", clearGroupFilter);
+    });
 
     $("siteSelect").addEventListener("change", (e) => {
       selectedSite = e.target.value;
       selectedGroup = null;
       renderAll();
+      loadTrendFromArchive();
     });
 
     $("refreshBtn").addEventListener("click", () => fetchData());
@@ -953,7 +1086,6 @@
 
       try {
         let res = await fetch(url, { cache: "no-store" });
-        // หากท่อ Cloudflare เดิมหลุด/เปลี่ยนหลังรีสตาร์ต CT 102 ให้ลองซิงก์ data.json ใหม่ 1 รอบอัตโนมัติ
         if (!res.ok && !forceTunnelRefresh && target.mode === "Cloudflare Tunnel") {
           target = await resolveBiteApiUrl(true);
           baseUrl = target.url;
@@ -1119,9 +1251,7 @@
         return { grp, items, faults, ignored };
       });
 
-      // ดันกลุ่มที่มี Fault ขึ้นบนสุดอัตโนมัติ
       entries.sort((a, b) => (b.faults - a.faults) || a.grp.localeCompare(b.grp));
-
       $("clearGroupBtn").style.display = selectedGroup ? "inline-flex" : "none";
 
       $("groupsGrid").innerHTML = entries.map(e => {
@@ -1149,18 +1279,9 @@
       document.querySelectorAll(".group-card").forEach(card => {
         card.addEventListener("click", () => {
           const g = card.dataset.group;
-          const isSelecting = (selectedGroup !== g);
-          selectedGroup = isSelecting ? g : null;
+          selectedGroup = (selectedGroup === g) ? null : g;
           renderGroups();
           renderTable();
-          if (isSelecting) {
-            const panel = $("sensorPanel");
-            if (panel) {
-              panel.scrollIntoView({ behavior: "smooth", block: "start" });
-              panel.classList.add("panel-flash");
-              setTimeout(() => panel.classList.remove("panel-flash"), 1200);
-            }
-          }
         });
       });
     }
@@ -1170,17 +1291,8 @@
       const site = appData.sites[selectedSite];
       let rows = getAllSensorsFlat(site);
 
-      const activeBar = $("activeGroupBar");
-      const activeLabel = $("activeGroupLabel");
       if (selectedGroup) {
         rows = rows.filter(r => r.group === selectedGroup);
-        const meta = GROUP_META[selectedGroup] || { title: selectedGroup.toUpperCase(), desc: "" };
-        if (activeBar && activeLabel) {
-          activeLabel.innerHTML = `<span class="badge ok">${escapeHtml(meta.title)}</span> กำลังแสดงกลุ่ม <b>${escapeHtml(meta.title)}</b>${meta.desc ? ` (${escapeHtml(meta.desc)})` : ""} — <b>${rows.length}</b> รายการ`;
-          activeBar.classList.add("show");
-        }
-      } else if (activeBar) {
-        activeBar.classList.remove("show");
       }
 
       if (statusFilter === "fault") {
@@ -1199,7 +1311,6 @@
         );
       }
 
-      // เรียงให้ Fault ขึ้นบนสุด
       rows.sort((a, b) => {
         const aScore = (a.faulted && !a.ignored) ? 0 : (a.ignored ? 1 : 2);
         const bScore = (b.faulted && !b.ignored) ? 0 : (b.ignored ? 1 : 2);
@@ -1231,6 +1342,202 @@
           </tr>`;
       }).join("");
     }
+
+    // =========================================================================
+    // BITE AI MODAL (วิเคราะห์ 2-Way Sync กับ Telegram + ถาม-ตอบ AI)
+    // =========================================================================
+    let biteAiPollTimer = null;
+
+    function stopBiteAiPolling() {
+      if (biteAiPollTimer) {
+        clearInterval(biteAiPollTimer);
+        biteAiPollTimer = null;
+      }
+    }
+
+    function setBiteAiStatus(text, meta = "", mode = "") {
+      const bar = $("biteAiStatusBar");
+      bar.className = "ai-status-bar" + (mode ? ` ${mode}` : "");
+      $("biteAiStatusText").textContent = text;
+      $("biteAiMetaText").textContent = meta;
+    }
+
+    function renderBiteAiReport(report) {
+      const box = $("biteAiResultBox");
+      if (!report || !report.ai_analysis) {
+        box.className = "ai-result-box empty";
+        box.textContent = 'ยังไม่มีผลวิเคราะห์ BITE AI สำหรับสถานีนี้ กดปุ่ม "✨ วิเคราะห์ใหม่" หรือพิมพ์ /bite_ai ใน Telegram ได้เลยครับ';
+        return;
+      }
+      box.className = "ai-result-box";
+      box.textContent = report.ai_analysis;
+      const srcLabel = report.source === "telegram" ? "Telegram" : "หน้าเว็บ";
+      setBiteAiStatus(
+        `✅ ผลวิเคราะห์ล่าสุด (${report.days || 7} วัน • สั่งจาก ${srcLabel})`,
+        `อัปเดต ${report.updated_at || "-"}`
+      );
+    }
+
+    async function loadLatestBiteAiReport() {
+      const site = selectedSite || requestedSite || "STP";
+      const siteLbl = (appData && appData.sites && appData.sites[site] && appData.sites[site].label) || site;
+      $("biteAiSiteBadge").textContent = siteLbl;
+      setBiteAiStatus("กำลังโหลดผลวิเคราะห์ล่าสุด...", "");
+
+      const base = await resolveApiBaseUrl();
+      if (!base) {
+        setBiteAiStatus("ไม่พบ URL API ของระบบ (กรุณาตรวจสอบการเชื่อมต่อ)", "", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${base}/api/bite/ai/latest?site=${encodeURIComponent(site)}&_t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        $("biteAiPinInput").style.display = data.pin_required ? "inline-block" : "none";
+
+        if (data.has_report && data.report) {
+          renderBiteAiReport(data.report);
+        } else {
+          renderBiteAiReport(null);
+          setBiteAiStatus(`พร้อมวิเคราะห์สถานี ${site}`, "ยังไม่มีประวัติผลวิเคราะห์");
+        }
+
+        if (data.job && data.job.running) {
+          $("runBiteAiBtn").disabled = true;
+          setBiteAiStatus(`⏳ กำลังวิเคราะห์ ${data.job.label || data.job.site} (${data.job.days} วัน)...`, `เริ่ม ${data.job.started_at || ""}`, "running");
+          startBiteAiPolling();
+        } else {
+          $("runBiteAiBtn").disabled = false;
+          if (data.job && data.job.error && !data.has_report) {
+            setBiteAiStatus(`❌ ${data.job.error}`, "", "error");
+          }
+        }
+      } catch (err) {
+        setBiteAiStatus(`เชื่อมต่อ API ไม่ได้ (${err.message})`, "", "error");
+      }
+    }
+
+    function startBiteAiPolling() {
+      stopBiteAiPolling();
+      biteAiPollTimer = setInterval(async () => {
+        const base = await resolveApiBaseUrl();
+        if (!base) return;
+        try {
+          const res = await fetch(`${base}/api/bite/ai/status?_t=${Date.now()}`, { cache: "no-store" });
+          const data = await res.json();
+          const job = data.job || {};
+          if (job.running) {
+            setBiteAiStatus(`⏳ กำลังประมวลผล Gemini AI (${job.label || job.site}, ${job.days} วัน)...`, `เริ่ม ${job.started_at || ""}`, "running");
+          } else {
+            stopBiteAiPolling();
+            $("runBiteAiBtn").disabled = false;
+            if (job.error) {
+              setBiteAiStatus(`❌ วิเคราะห์ไม่สำเร็จ: ${job.error}`, "", "error");
+            } else {
+              await loadLatestBiteAiReport();
+            }
+          }
+        } catch (e) {}
+      }, 3000);
+    }
+
+    async function runBiteAiAnalysis() {
+      const site = selectedSite || requestedSite || "STP";
+      const days = Number($("biteAiDaysSelect").value || 7);
+      const pin = ($("biteAiPinInput").value || "").trim();
+      const base = await resolveApiBaseUrl();
+      if (!base) {
+        setBiteAiStatus("ไม่พบ URL API ของระบบ", "", "error");
+        return;
+      }
+
+      $("runBiteAiBtn").disabled = true;
+      setBiteAiStatus(`⏳ กำลังส่งคำสั่งวิเคราะห์ ${site} (${days} วัน)...`, "", "running");
+
+      try {
+        const res = await fetch(`${base}/api/bite/ai/run`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ site, days, pin }),
+        });
+        const data = await res.json();
+        if (res.status === 202 || data.ok) {
+          setBiteAiStatus(`⏳ กำลังวิเคราะห์ ${site} ย้อนหลัง ${days} วัน (ประมาณ 10–25 วินาที)...`, "ผลจะส่งเข้า Telegram ด้วย", "running");
+          startBiteAiPolling();
+        } else if (res.status === 409) {
+          setBiteAiStatus(`⏳ ${data.error || "มีคิววิเคราะห์กำลังทำงานอยู่"}`, "", "running");
+          startBiteAiPolling();
+        } else {
+          $("runBiteAiBtn").disabled = false;
+          setBiteAiStatus(`❌ ${data.error || `HTTP ${res.status}`}`, "", "error");
+        }
+      } catch (err) {
+        $("runBiteAiBtn").disabled = false;
+        setBiteAiStatus(`❌ ส่งคำสั่งไม่สำเร็จ (${err.message})`, "", "error");
+      }
+    }
+
+    async function askBiteAiQuestion() {
+      const question = ($("biteAiQuestionInput").value || "").trim();
+      if (!question) return;
+      const site = selectedSite || requestedSite || "";
+      const pin = ($("biteAiPinInput").value || "").trim();
+      const base = await resolveApiBaseUrl();
+      if (!base) return;
+
+      const ansBox = $("biteAiAnswerBox");
+      ansBox.style.display = "block";
+      ansBox.textContent = "⏳ กำลังตรวจสอบข้อมูล BITE และประมวลผลคำตอบ...";
+      $("askBiteAiBtn").disabled = true;
+
+      try {
+        const res = await fetch(`${base}/api/bite/ai/ask`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ site, question, pin }),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          ansBox.textContent = `🤖 คำตอบ AI:\n\n${data.answer}`;
+        } else {
+          ansBox.textContent = `❌ ${data.error || `HTTP ${res.status}`}`;
+        }
+      } catch (err) {
+        ansBox.textContent = `❌ เชื่อมต่อ API ไม่ได้ (${err.message})`;
+      } finally {
+        $("askBiteAiBtn").disabled = false;
+      }
+    }
+
+    function openBiteAiModal() {
+      $("biteAiModal").classList.add("open");
+      $("biteAiAnswerBox").style.display = "none";
+      loadLatestBiteAiReport();
+    }
+
+    function closeBiteAiModal() {
+      $("biteAiModal").classList.remove("open");
+      stopBiteAiPolling();
+    }
+
+    $("biteAiBtn").addEventListener("click", openBiteAiModal);
+    $("closeBiteAiBtn").addEventListener("click", closeBiteAiModal);
+    $("biteAiModal").addEventListener("click", (e) => {
+      if (e.target === $("biteAiModal")) closeBiteAiModal();
+    });
+    $("runBiteAiBtn").addEventListener("click", runBiteAiAnalysis);
+    $("askBiteAiBtn").addEventListener("click", askBiteAiQuestion);
+    $("biteAiQuestionInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") askBiteAiQuestion();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeBiteAiModal();
+        $("settingsModal").classList.remove("open");
+      }
+    });
 
     // Countdown loop
     setInterval(() => {
@@ -1311,7 +1618,6 @@
         const num = Number((cols[idxVal] || "").trim());
         if (Number.isNaN(num)) continue;
         const rawTime = (cols[idxTime] || "").trim();
-        // แปลงเวลา CSV (UTC) เป็น ICT (+7 ชม.) เพื่อแสดงผล
         const parsedUtc = new Date(rawTime.replace(" ", "T") + "Z");
         const label = Number.isNaN(parsedUtc.getTime())
           ? rawTime
@@ -1319,7 +1625,6 @@
         series[name].push({ x: label, y: num });
       }
 
-      // Downsample ถ้าจุดเยอะเกิน 400 จุดต่อเส้น เพื่อช่วยให้กราฟลื่นบนมือถือ
       const maxPts = 400;
       for (const k of wanted) {
         const arr = series[k];
@@ -1481,7 +1786,6 @@
         $("trendStatusText").textContent = `ไฟล์ ${file.name} มีรูปแบบคอลัมน์ไม่ตรงกับ BITE CSV`;
       }
     });
-
   </script>
 </body>
 </html>
