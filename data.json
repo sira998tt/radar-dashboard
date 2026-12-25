@@ -1,17 +1,17 @@
 {
-  "last_update": "25/12/2026 08:17:25",
+  "last_update": "25/12/2026 08:34:06",
   "archive_base_url": "https://radar-api.20261950.xyz",
   "recent_events": [
+    "🔴 นราธิวาส (HQ Loop) เริ่มค้าง (08:10 น.)",
+    "🔴 นราธิวาส (Loop) เริ่มค้าง (08:10 น.)",
+    "🔴 นราธิวาส (HQ) เริ่มค้าง (08:10 น.)",
+    "🔴 นราธิวาส เริ่มค้าง (08:10 น.)",
     "🟢 หาดใหญ่ (HQ Loop) กลับมาปกติ (04:39 น.)",
     "🟢 หาดใหญ่ (Loop) กลับมาปกติ (04:39 น.)",
     "🟢 หาดใหญ่ (HQ) กลับมาปกติ (04:39 น.)",
     "🟢 หาดใหญ่ กลับมาปกติ (04:39 น.)",
     "🔴 หาดใหญ่ (HQ Loop) เริ่มค้าง (04:09 น.)",
-    "🔴 หาดใหญ่ (Loop) เริ่มค้าง (04:09 น.)",
-    "🔴 หาดใหญ่ (HQ) เริ่มค้าง (04:09 น.)",
-    "🔴 หาดใหญ่ เริ่มค้าง (04:09 น.)",
-    "🟢 สทิงพระ (Loop) กลับมาปกติ (02:53 น.)",
-    "🟢 สทิงพระ กลับมาปกติ (02:53 น.)"
+    "🔴 หาดใหญ่ (Loop) เริ่มค้าง (04:09 น.)"
   ],
   "stations": [
     {
@@ -30,7 +30,7 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stp240_HQ_latest.jpg",
-      "delay_mins": 409
+      "delay_mins": 426
     },
     {
       "id": "STP_LOOP",
@@ -48,43 +48,43 @@
       "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 409
+      "delay_mins": 426
     },
     {
       "id": "NRT",
       "archive_id": "NRT",
       "name": "นราธิวาส",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 23
     },
     {
       "id": "NRT_HQ",
       "archive_id": "NRT_HQ",
       "name": "นราธิวาส (HQ)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_HQ_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 23
     },
     {
       "id": "NRT_LOOP",
       "archive_id": "NRT",
       "name": "นราธิวาส (Loop)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
-      "delay_mins": 6
+      "delay_mins": 23
     },
     {
       "id": "NRT_HQ_LOOP",
       "archive_id": "NRT_HQ",
       "name": "นราธิวาส (HQ Loop)",
-      "status": "online",
+      "status": "offline",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtHQloop.gif",
-      "delay_mins": 6
+      "delay_mins": 23
     },
     {
       "id": "HYI",
