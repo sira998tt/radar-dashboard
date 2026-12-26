@@ -668,6 +668,54 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    .inc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .inc-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .inc-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .inc-note {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 8px;
+    }
+    .inc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .inc-textarea {
+      width: 100%;
+      min-height: 76px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      resize: vertical;
+      outline: none;
+    }
+    .inc-textarea:focus { border-color: var(--accent); }
     .ai-qa-input {
       flex: 1;
       min-width: 220px;
@@ -801,6 +849,9 @@
         </span>
         <button id="biteAiBtn" class="capsule ai-trigger" title="วิเคราะห์แนวโน้มและถาม-ตอบข้อมูล BITE ด้วย Gemini AI">
           🤖 BITE AI
+        </button>
+        <button id="incidentsBtn" class="capsule" title="ดูและบันทึกประวัติการซ่อมประจำสถานี (ซิงค์ Telegram)">
+          📒 ประวัติซ่อม
         </button>
         <button id="refreshBtn" class="capsule" title="รีเฟรชข้อมูลทันที">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -978,6 +1029,34 @@
           </div>
           <div id="biteAiAnswerBox" class="ai-result-box" style="display:none;"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Incidents Memory Modal (Phase 3) -->
+  <div id="incidentsModal" class="modal-backdrop">
+    <div class="modal modal-ai">
+      <div class="ai-modal-head">
+        <h3>
+          📒 สมุดประวัติเคสซ่อม (Incident Memory)
+          <span id="incSiteBadge" class="badge ok">STP</span>
+        </h3>
+        <button id="closeIncBtn" class="capsule" title="ปิดหน้าต่าง">✕ ปิด</button>
+      </div>
+      <div class="ai-modal-body">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <textarea id="incNoteInput" class="inc-textarea" placeholder="บันทึกอาการที่พบและวิธีแก้ไข เช่น เจอจุดต่อท่อนำคลื่นหลวมและอาร์กที่ RF Switch ทำความสะอาดแล้วปกติ (ระบบจะผูกชื่อ Fault ล่าสุดให้อัตโนมัติ)"></textarea>
+          <div class="ai-controls-row" style="justify-content:space-between;">
+            <input type="password" id="incPinInput" class="ai-pin-input" placeholder="รหัส PIN" style="display:none;" />
+            <button id="saveIncBtn" class="btn-primary">💾 บันทึกผลซ่อม (ซิงค์ Telegram)</button>
+          </div>
+        </div>
+        <div id="incStatusBar" class="ai-status-bar">
+          <span id="incStatusText">กำลังโหลดประวัติการซ่อม...</span>
+          <span id="incCountText">-</span>
+        </div>
+        <div id="incListBox" class="inc-list"></div>
       </div>
     </div>
   </div>
@@ -1650,7 +1729,112 @@
       }
     });
 
-    // Countdown loop
+    // =========================================================================
+    // INCIDENT MEMORY MODAL (Phase 3: ดูและบันทึกประวัติซ่อม ซิงค์ 2 ทาง)
+    // =========================================================================
+    function setIncStatus(text, meta = "", mode = "") {
+      const bar = $("incStatusBar");
+      bar.className = "ai-status-bar" + (mode ? ` ${mode}` : "");
+      $("incStatusText").textContent = text;
+      $("incCountText").textContent = meta;
+    }
+
+    function renderIncidentsList(items) {
+      const box = $("incListBox");
+      if (!items || !items.length) {
+        box.innerHTML = `<div class="ai-result-box empty">ยังไม่มีบันทึกประวัติการซ่อมสำหรับสถานีนี้<br/>สามารถพิมพ์บันทึกด้านบน หรือพิมพ์ <code>/bite_note STP รายละเอียด</code> ใน Telegram ได้เลยครับ</div>`;
+        return;
+      }
+      box.innerHTML = items.map(it => {
+        const srcBadge = it.source === "telegram"
+          ? `<span class="badge ok">Telegram</span>`
+          : `<span class="badge warn">หน้าเว็บ</span>`;
+        const tags = [
+          ...(it.faults || []).map(f => `<span class="badge fault">${escapeHtml(f)}</span>`),
+          ...(it.warnings || []).map(w => `<span class="badge warn">${escapeHtml(w)}</span>`),
+        ];
+        if (it.stop_radiate) tags.push(`<span class="badge fault">Stop Radiate</span>`);
+        return `
+          <div class="inc-item">
+            <div class="inc-item-head">
+              <span class="mono">🕒 ${escapeHtml(it.created_at || "-")}</span>
+              <span>${srcBadge}</span>
+            </div>
+            <div class="inc-note">${escapeHtml(it.note || "")}</div>
+            ${tags.length ? `<div class="inc-tags">${tags.join("")}</div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    async function loadIncidents() {
+      const site = selectedSite || requestedSite || "STP";
+      const siteLbl = (appData && appData.sites && appData.sites[site] && appData.sites[site].label) || site;
+      $("incSiteBadge").textContent = siteLbl;
+      setIncStatus("กำลังโหลดประวัติการซ่อม...", "");
+
+      const base = await resolveApiBaseUrl();
+      if (!base) {
+        setIncStatus("ไม่พบ URL API ของระบบ", "", "error");
+        return;
+      }
+      try {
+        const res = await fetch(`${base}/api/bite/incidents?site=${encodeURIComponent(site)}&limit=20&_t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        $("incPinInput").style.display = data.pin_required ? "inline-block" : "none";
+        const items = data.incidents || [];
+        renderIncidentsList(items);
+        setIncStatus(`✅ ประวัติการซ่อมของ ${siteLbl}`, `ทั้งหมด ${items.length} รายการ`);
+      } catch (err) {
+        setIncStatus(`❌ โหลดประวัติไม่ได้ (${err.message})`, "", "error");
+      }
+    }
+
+    async function saveIncidentNote() {
+      const note = ($("incNoteInput").value || "").trim();
+      if (!note) {
+        setIncStatus("⚠️ กรุณาพิมพ์รายละเอียดการซ่อมก่อนบันทึก", "", "error");
+        return;
+      }
+      const site = selectedSite || requestedSite || "STP";
+      const pin = ($("incPinInput").value || "").trim();
+      const base = await resolveApiBaseUrl();
+      if (!base) return;
+
+      $("saveIncBtn").disabled = true;
+      setIncStatus("⏳ กำลังบันทึกผลซ่อมและซิงค์เข้า Telegram...", "", "running");
+      try {
+        const res = await fetch(`${base}/api/bite/incidents`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ site, note, pin }),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          $("incNoteInput").value = "";
+          await loadIncidents();
+          setIncStatus("✅ บันทึกผลซ่อมเรียบร้อย (AI จะใช้อ้างอิงอัตโนมัติในครั้งถัดไป)", `อัปเดตล่าสุด`);
+        } else {
+          setIncStatus(`❌ ${data.error || `HTTP ${res.status}`}`, "", "error");
+        }
+      } catch (err) {
+        setIncStatus(`❌ บันทึกไม่สำเร็จ (${err.message})`, "", "error");
+      } finally {
+        $("saveIncBtn").disabled = false;
+      }
+    }
+
+    $("incidentsBtn").addEventListener("click", () => {
+      $("incidentsModal").classList.add("open");
+      loadIncidents();
+    });
+    $("closeIncBtn").addEventListener("click", () => $("incidentsModal").classList.remove("open"));
+    $("incidentsModal").addEventListener("click", (e) => {
+      if (e.target === $("incidentsModal")) $("incidentsModal").classList.remove("open");
+    });
+    $("saveIncBtn").addEventListener("click", saveIncidentNote);
+
+        // Countdown loop
     setInterval(() => {
       timerLeft -= 1;
       if (timerLeft <= 0) {
