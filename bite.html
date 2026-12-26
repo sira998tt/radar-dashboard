@@ -239,6 +239,61 @@
     }
     .alert-chip.warn code { color: var(--warn); }
 
+    /* Auto-Diagnosis Card */
+    .diag-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.10), rgba(99, 102, 241, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .diag-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .diag-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .diag-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+    .diag-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .diag-body {
+      font-size: 0.86rem;
+      line-height: 1.68;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .diag-body code {
+      font-family: var(--mono);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
     /* Key Telemetry Strip */
     .kpi-grid {
       display: grid;
@@ -776,6 +831,19 @@
       <div class="alerts-list" id="alertsList"></div>
     </section>
 
+    <!-- Auto-Diagnosis Card (Rule-Based + Gemini AI) -->
+    <section id="diagCard" class="diag-card">
+      <div class="diag-head">
+        <div class="diag-title">
+          <span>🩺 แนวทางตรวจสอบอัตโนมัติ (Auto-Diagnosis)</span>
+          <span id="diagSourceBadge" class="badge ok">Gemini AI</span>
+        </div>
+        <div class="diag-meta" id="diagTime">-</div>
+      </div>
+      <div class="diag-pills" id="diagPills"></div>
+      <div class="diag-body" id="diagBody"></div>
+    </section>
+
     <!-- Key Metrics Strip -->
     <section class="kpi-grid" id="kpiGrid"></section>
 
@@ -1077,6 +1145,19 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatDiagHtml(raw) {
+      // อนุญาตเฉพาะ <b> และ <code> ที่สร้างจาก bite_diagnostics.py
+      let safe = escapeHtml(raw || "");
+      safe = safe
+        .replace(/&lt;b&gt;/gi, "<b>")
+        .replace(/&lt;\/b&gt;/gi, "</b>")
+        .replace(/&lt;code&gt;/gi, "<code>")
+        .replace(/&lt;\/code&gt;/gi, "</code>")
+        .replace(/^🩺\s*<b>[^<]*<\/b>\s*\n?/, "")
+        .replace(/\n/g, "<br/>");
+      return safe;
+    }
+
     async function fetchData(forceTunnelRefresh = false) {
       timerLeft = REFRESH_SECONDS;
       let target = await resolveBiteApiUrl(forceTunnelRefresh);
@@ -1193,6 +1274,36 @@
         $("alertsList").innerHTML = chips.join("");
       } else {
         alertsBox.style.display = "none";
+      }
+
+      // Auto-Diagnosis Card
+      const diag = site.auto_diagnosis;
+      const diagCard = $("diagCard");
+      if (diag && diag.advice_html && site.active_fault_count > 0) {
+        diagCard.style.display = "block";
+        const isAi = diag.source === "gemini";
+        $("diagSourceBadge").className = isAi ? "badge ok" : "badge warn";
+        $("diagSourceBadge").textContent = isAi ? "Gemini AI" : "Rule-Based";
+        $("diagTime").textContent = `วิเคราะห์เมื่อ ${diag.generated_at_th || "-"}`;
+
+        const pills = [];
+        if (diag.stop_radiate_suspected) {
+          pills.push(`<span class="badge fault">⛔ สงสัยหยุด Radiate</span>`);
+        }
+        const mt = diag.mag_temp_trend_60m || {};
+        if (mt.found && mt.delta_c != null) {
+          const sign = mt.delta_c > 0 ? "+" : "";
+          pills.push(`<span class="badge warn">🌡️ Mag Temp 60m: ${escapeHtml(mt.start_c)}°C → ${escapeHtml(mt.end_c)}°C (${sign}${escapeHtml(mt.delta_c)}°C)</span>`);
+        }
+        const rw = diag.radar_web_status || {};
+        if (rw.is_down) {
+          pills.push(`<span class="badge fault">📡 ภาพหน้าเว็บค้าง ${escapeHtml(rw.delay_mins ?? "?")} นาที</span>`);
+        }
+        $("diagPills").innerHTML = pills.join("");
+        $("diagPills").style.display = pills.length ? "flex" : "none";
+        $("diagBody").innerHTML = formatDiagHtml(diag.advice_html);
+      } else {
+        diagCard.style.display = "none";
       }
 
       // KPI Strip
