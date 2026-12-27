@@ -239,61 +239,6 @@
     }
     .alert-chip.warn code { color: var(--warn); }
 
-    /* Auto-Diagnosis Card */
-    .diag-card {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.10), rgba(99, 102, 241, 0.08));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: var(--radius);
-      padding: 15px 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-      display: none;
-    }
-    .diag-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .diag-title {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .diag-meta {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      font-family: var(--mono);
-    }
-    .diag-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .diag-body {
-      font-size: 0.86rem;
-      line-height: 1.68;
-      color: var(--text);
-      word-break: break-word;
-    }
-    .diag-body code {
-      font-family: var(--mono);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-    }
-
     /* Key Telemetry Strip */
     .kpi-grid {
       display: grid;
@@ -668,54 +613,6 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .inc-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .inc-item {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .inc-item-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 6px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .inc-note {
-      font-size: 0.88rem;
-      line-height: 1.55;
-      color: var(--text);
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-bottom: 8px;
-    }
-    .inc-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    .inc-textarea {
-      width: 100%;
-      min-height: 76px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: var(--sans);
-      font-size: 0.86rem;
-      resize: vertical;
-      outline: none;
-    }
-    .inc-textarea:focus { border-color: var(--accent); }
     .ai-qa-input {
       flex: 1;
       min-width: 220px;
@@ -850,9 +747,6 @@
         <button id="biteAiBtn" class="capsule ai-trigger" title="วิเคราะห์แนวโน้มและถาม-ตอบข้อมูล BITE ด้วย Gemini AI">
           🤖 BITE AI
         </button>
-        <button id="incidentsBtn" class="capsule" title="ดูและบันทึกประวัติการซ่อมประจำสถานี (ซิงค์ Telegram)">
-          📒 ประวัติซ่อม
-        </button>
         <button id="refreshBtn" class="capsule" title="รีเฟรชข้อมูลทันที">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>
@@ -880,19 +774,6 @@
     <section id="alertsBox" class="alerts-box">
       <div class="alerts-title" id="alertsTitle">🚨 รายการผิดปกติที่ต้องตรวจสอบ</div>
       <div class="alerts-list" id="alertsList"></div>
-    </section>
-
-    <!-- Auto-Diagnosis Card (Rule-Based + Gemini AI) -->
-    <section id="diagCard" class="diag-card">
-      <div class="diag-head">
-        <div class="diag-title">
-          <span>🩺 แนวทางตรวจสอบอัตโนมัติ (Auto-Diagnosis)</span>
-          <span id="diagSourceBadge" class="badge ok">Gemini AI</span>
-        </div>
-        <div class="diag-meta" id="diagTime">-</div>
-      </div>
-      <div class="diag-pills" id="diagPills"></div>
-      <div class="diag-body" id="diagBody"></div>
     </section>
 
     <!-- Key Metrics Strip -->
@@ -1029,34 +910,6 @@
           </div>
           <div id="biteAiAnswerBox" class="ai-result-box" style="display:none;"></div>
         </div>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- Incidents Memory Modal (Phase 3) -->
-  <div id="incidentsModal" class="modal-backdrop">
-    <div class="modal modal-ai">
-      <div class="ai-modal-head">
-        <h3>
-          📒 สมุดประวัติเคสซ่อม (Incident Memory)
-          <span id="incSiteBadge" class="badge ok">STP</span>
-        </h3>
-        <button id="closeIncBtn" class="capsule" title="ปิดหน้าต่าง">✕ ปิด</button>
-      </div>
-      <div class="ai-modal-body">
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <textarea id="incNoteInput" class="inc-textarea" placeholder="บันทึกอาการที่พบและวิธีแก้ไข เช่น เจอจุดต่อท่อนำคลื่นหลวมและอาร์กที่ RF Switch ทำความสะอาดแล้วปกติ (ระบบจะผูกชื่อ Fault ล่าสุดให้อัตโนมัติ)"></textarea>
-          <div class="ai-controls-row" style="justify-content:space-between;">
-            <input type="password" id="incPinInput" class="ai-pin-input" placeholder="รหัส PIN" style="display:none;" />
-            <button id="saveIncBtn" class="btn-primary">💾 บันทึกผลซ่อม (ซิงค์ Telegram)</button>
-          </div>
-        </div>
-        <div id="incStatusBar" class="ai-status-bar">
-          <span id="incStatusText">กำลังโหลดประวัติการซ่อม...</span>
-          <span id="incCountText">-</span>
-        </div>
-        <div id="incListBox" class="inc-list"></div>
       </div>
     </div>
   </div>
@@ -1224,19 +1077,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    function formatDiagHtml(raw) {
-      // อนุญาตเฉพาะ <b> และ <code> ที่สร้างจาก bite_diagnostics.py
-      let safe = escapeHtml(raw || "");
-      safe = safe
-        .replace(/&lt;b&gt;/gi, "<b>")
-        .replace(/&lt;\/b&gt;/gi, "</b>")
-        .replace(/&lt;code&gt;/gi, "<code>")
-        .replace(/&lt;\/code&gt;/gi, "</code>")
-        .replace(/^🩺\s*<b>[^<]*<\/b>\s*\n?/, "")
-        .replace(/\n/g, "<br/>");
-      return safe;
-    }
-
     async function fetchData(forceTunnelRefresh = false) {
       timerLeft = REFRESH_SECONDS;
       let target = await resolveBiteApiUrl(forceTunnelRefresh);
@@ -1353,36 +1193,6 @@
         $("alertsList").innerHTML = chips.join("");
       } else {
         alertsBox.style.display = "none";
-      }
-
-      // Auto-Diagnosis Card
-      const diag = site.auto_diagnosis;
-      const diagCard = $("diagCard");
-      if (diag && diag.advice_html && site.active_fault_count > 0) {
-        diagCard.style.display = "block";
-        const isAi = diag.source === "gemini";
-        $("diagSourceBadge").className = isAi ? "badge ok" : "badge warn";
-        $("diagSourceBadge").textContent = isAi ? "Gemini AI" : "Rule-Based";
-        $("diagTime").textContent = `วิเคราะห์เมื่อ ${diag.generated_at_th || "-"}`;
-
-        const pills = [];
-        if (diag.stop_radiate_suspected) {
-          pills.push(`<span class="badge fault">⛔ สงสัยหยุด Radiate</span>`);
-        }
-        const mt = diag.mag_temp_trend_60m || {};
-        if (mt.found && mt.delta_c != null) {
-          const sign = mt.delta_c > 0 ? "+" : "";
-          pills.push(`<span class="badge warn">🌡️ Mag Temp 60m: ${escapeHtml(mt.start_c)}°C → ${escapeHtml(mt.end_c)}°C (${sign}${escapeHtml(mt.delta_c)}°C)</span>`);
-        }
-        const rw = diag.radar_web_status || {};
-        if (rw.is_down) {
-          pills.push(`<span class="badge fault">📡 ภาพหน้าเว็บค้าง ${escapeHtml(rw.delay_mins ?? "?")} นาที</span>`);
-        }
-        $("diagPills").innerHTML = pills.join("");
-        $("diagPills").style.display = pills.length ? "flex" : "none";
-        $("diagBody").innerHTML = formatDiagHtml(diag.advice_html);
-      } else {
-        diagCard.style.display = "none";
       }
 
       // KPI Strip
@@ -1729,112 +1539,7 @@
       }
     });
 
-    // =========================================================================
-    // INCIDENT MEMORY MODAL (Phase 3: ดูและบันทึกประวัติซ่อม ซิงค์ 2 ทาง)
-    // =========================================================================
-    function setIncStatus(text, meta = "", mode = "") {
-      const bar = $("incStatusBar");
-      bar.className = "ai-status-bar" + (mode ? ` ${mode}` : "");
-      $("incStatusText").textContent = text;
-      $("incCountText").textContent = meta;
-    }
-
-    function renderIncidentsList(items) {
-      const box = $("incListBox");
-      if (!items || !items.length) {
-        box.innerHTML = `<div class="ai-result-box empty">ยังไม่มีบันทึกประวัติการซ่อมสำหรับสถานีนี้<br/>สามารถพิมพ์บันทึกด้านบน หรือพิมพ์ <code>/bite_note STP รายละเอียด</code> ใน Telegram ได้เลยครับ</div>`;
-        return;
-      }
-      box.innerHTML = items.map(it => {
-        const srcBadge = it.source === "telegram"
-          ? `<span class="badge ok">Telegram</span>`
-          : `<span class="badge warn">หน้าเว็บ</span>`;
-        const tags = [
-          ...(it.faults || []).map(f => `<span class="badge fault">${escapeHtml(f)}</span>`),
-          ...(it.warnings || []).map(w => `<span class="badge warn">${escapeHtml(w)}</span>`),
-        ];
-        if (it.stop_radiate) tags.push(`<span class="badge fault">Stop Radiate</span>`);
-        return `
-          <div class="inc-item">
-            <div class="inc-item-head">
-              <span class="mono">🕒 ${escapeHtml(it.created_at || "-")}</span>
-              <span>${srcBadge}</span>
-            </div>
-            <div class="inc-note">${escapeHtml(it.note || "")}</div>
-            ${tags.length ? `<div class="inc-tags">${tags.join("")}</div>` : ""}
-          </div>`;
-      }).join("");
-    }
-
-    async function loadIncidents() {
-      const site = selectedSite || requestedSite || "STP";
-      const siteLbl = (appData && appData.sites && appData.sites[site] && appData.sites[site].label) || site;
-      $("incSiteBadge").textContent = siteLbl;
-      setIncStatus("กำลังโหลดประวัติการซ่อม...", "");
-
-      const base = await resolveApiBaseUrl();
-      if (!base) {
-        setIncStatus("ไม่พบ URL API ของระบบ", "", "error");
-        return;
-      }
-      try {
-        const res = await fetch(`${base}/api/bite/incidents?site=${encodeURIComponent(site)}&limit=20&_t=${Date.now()}`, { cache: "no-store" });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        $("incPinInput").style.display = data.pin_required ? "inline-block" : "none";
-        const items = data.incidents || [];
-        renderIncidentsList(items);
-        setIncStatus(`✅ ประวัติการซ่อมของ ${siteLbl}`, `ทั้งหมด ${items.length} รายการ`);
-      } catch (err) {
-        setIncStatus(`❌ โหลดประวัติไม่ได้ (${err.message})`, "", "error");
-      }
-    }
-
-    async function saveIncidentNote() {
-      const note = ($("incNoteInput").value || "").trim();
-      if (!note) {
-        setIncStatus("⚠️ กรุณาพิมพ์รายละเอียดการซ่อมก่อนบันทึก", "", "error");
-        return;
-      }
-      const site = selectedSite || requestedSite || "STP";
-      const pin = ($("incPinInput").value || "").trim();
-      const base = await resolveApiBaseUrl();
-      if (!base) return;
-
-      $("saveIncBtn").disabled = true;
-      setIncStatus("⏳ กำลังบันทึกผลซ่อมและซิงค์เข้า Telegram...", "", "running");
-      try {
-        const res = await fetch(`${base}/api/bite/incidents`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ site, note, pin }),
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          $("incNoteInput").value = "";
-          await loadIncidents();
-          setIncStatus("✅ บันทึกผลซ่อมเรียบร้อย (AI จะใช้อ้างอิงอัตโนมัติในครั้งถัดไป)", `อัปเดตล่าสุด`);
-        } else {
-          setIncStatus(`❌ ${data.error || `HTTP ${res.status}`}`, "", "error");
-        }
-      } catch (err) {
-        setIncStatus(`❌ บันทึกไม่สำเร็จ (${err.message})`, "", "error");
-      } finally {
-        $("saveIncBtn").disabled = false;
-      }
-    }
-
-    $("incidentsBtn").addEventListener("click", () => {
-      $("incidentsModal").classList.add("open");
-      loadIncidents();
-    });
-    $("closeIncBtn").addEventListener("click", () => $("incidentsModal").classList.remove("open"));
-    $("incidentsModal").addEventListener("click", (e) => {
-      if (e.target === $("incidentsModal")) $("incidentsModal").classList.remove("open");
-    });
-    $("saveIncBtn").addEventListener("click", saveIncidentNote);
-
-        // Countdown loop
+    // Countdown loop
     setInterval(() => {
       timerLeft -= 1;
       if (timerLeft <= 0) {
