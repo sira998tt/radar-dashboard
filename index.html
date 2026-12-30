@@ -1448,13 +1448,15 @@
                             const isLoopCard = st.id.includes('_LOOP');
                             const archiveTarget = st.archive_id || st.id.replace('_LOOP', '');
                             const isHqStaticCard = !isLoopCard && st.id.endsWith('_HQ');
-                            const sitePrefix = st.id.replace('_HQ', '').replace('_LOOP', '');
-                            const hasBiteForSite = isHqStaticCard && (sitePrefix === 'STP' || (latestBiteSites && latestBiteSites[sitePrefix]));
-                            const biteSiteInfo = (latestBiteSites && latestBiteSites[sitePrefix]) || null;
+                            const biteSiteCode = resolveBiteSiteCode(st.id);
+                            const hasBiteForSite = isHqStaticCard && (DEFAULT_BITE_SITES.has(biteSiteCode) || (latestBiteSites && latestBiteSites[biteSiteCode]));
+                            const biteSiteInfo = (latestBiteSites && latestBiteSites[biteSiteCode]) || null;
                             let biteBtnCls = '';
                             let biteBtnText = '🔧 BITE';
                             if (biteSiteInfo) {
-                                if (biteSiteInfo.active_fault_count > 0) {
+                                if (biteSiteInfo.maint_mode) {
+                                    biteBtnText = '🔧 BITE';
+                                } else if (biteSiteInfo.active_fault_count > 0) {
                                     biteBtnCls = 'bite-fault';
                                     biteBtnText = `🔴 BITE (${biteSiteInfo.active_fault_count})`;
                                 } else if (biteSiteInfo.is_stale || Object.keys(biteSiteInfo.warnings || {}).length > 0) {
@@ -1465,7 +1467,7 @@
                                 }
                             }
                             const biteCardBtnHtml = hasBiteForSite
-                                ? `<button type="button" class="st-link bite-btn ${biteBtnCls}" data-bite-site="${sitePrefix}" title="ดูสถานะ EEC BITE ของสถานี ${sitePrefix}" onclick="openBiteModal('${sitePrefix}')">${biteBtnText}</button>`
+                                ? `<button type="button" class="st-link bite-btn ${biteBtnCls}" data-bite-site="${biteSiteCode}" title="ดูสถานะ EEC BITE ของสถานี ${biteSiteCode}" onclick="openBiteModal('${biteSiteCode}')">${biteBtnText}</button>`
                                 : '';
                             const actionButtonsHtml = isLoopCard
                                 ? `<a href="${st.url}" target="_blank" class="st-link">🎬 ดูภาพเคลื่อนไหว (GIF)</a>`
@@ -1623,18 +1625,30 @@
         // -----------------------------------------
         // 🔧 ระบบสถานะสดและ Popup หน้าต่าง EEC BITE Monitor
         // -----------------------------------------
+        const BITE_SITE_ALIAS = {
+            STP: 'STP',
+            HYI: '1997HAT',
+        };
+        const DEFAULT_BITE_SITES = new Set(['STP', '1997HAT']);
+
+        function resolveBiteSiteCode(stationId) {
+            const prefix = String(stationId || '').replace(/_HQ$/i, '').replace(/_LOOP$/i, '').toUpperCase();
+            return BITE_SITE_ALIAS[prefix] || prefix;
+        }
+
         let latestBiteSites = {};
         let biteIframeLoaded = false;
 
         function openBiteModal(siteCode = 'STP') {
-            const code = (siteCode || 'STP').toUpperCase();
+            const code = resolveBiteSiteCode(siteCode || 'STP');
             const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
             const modal = document.getElementById('biteModal');
             const iframe = document.getElementById('biteIframe');
             const openNewTab = document.getElementById('biteOpenNewTabBtn');
             const titleEl = document.getElementById('biteModalTitle');
+            const siteLabel = (latestBiteSites && latestBiteSites[code] && latestBiteSites[code].label) || code;
 
-            titleEl.textContent = `🔧 EEC Radar BITE Monitor (${code})`;
+            titleEl.textContent = `🔧 EEC Radar BITE Monitor (${siteLabel})`;
             openNewTab.href = `./bite.html?site=${encodeURIComponent(code)}&theme=${theme}`;
 
             if (!biteIframeLoaded || !iframe.src) {
@@ -1666,16 +1680,19 @@
 
             for (const code of siteCodes) {
                 const s = latestBiteSites[code];
-                if (s.maint_mode) continue;
-                totalFaults += Number(s.active_fault_count || 0);
-                totalWarns += Object.keys(s.warnings || {}).length;
-                if (s.is_stale) hasStale = true;
+                if (!s.maint_mode) {
+                    totalFaults += Number(s.active_fault_count || 0);
+                    totalWarns += Object.keys(s.warnings || {}).length;
+                    if (s.is_stale) hasStale = true;
+                }
 
                 // อัปเดตปุ่มบนการ์ดของสถานีนั้นๆ ทันทีโดยไม่ต้องรอรีเฟรชทั้งหน้า
                 const cardBtn = document.querySelector(`.bite-btn[data-bite-site="${code}"]`);
                 if (cardBtn) {
                     cardBtn.classList.remove('bite-fault', 'bite-warn');
-                    if (s.active_fault_count > 0) {
+                    if (s.maint_mode) {
+                        cardBtn.textContent = '🔧 BITE';
+                    } else if (s.active_fault_count > 0) {
                         cardBtn.classList.add('bite-fault');
                         cardBtn.textContent = `🔴 BITE (${s.active_fault_count})`;
                     } else if (s.is_stale || Object.keys(s.warnings || {}).length > 0) {
