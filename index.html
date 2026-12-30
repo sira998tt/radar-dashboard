@@ -104,8 +104,8 @@
         .maintenance { background-color: #6366f1; box-shadow: 0 0 10px #6366f1; }
         
         .st-name { font-size: 18px; font-weight: bold; margin: 5px 0; color: var(--text-main); text-align: left; }
-        .card-actions { display: flex; gap: 8px; margin-top: 4px; }
-        .st-link { text-decoration: none; color: #fff; background-color: #3498db; padding: 8px 10px; border-radius: 8px; font-size: 13px; flex: 1; box-sizing: border-box; transition: background 0.2s; border: none; cursor: pointer; font-family: inherit; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+        .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; width: 100%; box-sizing: border-box; }
+        .st-link { text-decoration: none; color: #fff; background-color: #3498db; padding: 7px 8px; border-radius: 8px; font-size: 12.5px; flex: 1 1 calc(50% - 6px); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; transition: background 0.2s; border: none; cursor: pointer; font-family: inherit; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
         .st-link:hover { background-color: #2980b9; }
         .st-link.playback-btn { background-color: #8e44ad; }
         .st-link.playback-btn:hover { background-color: #732d91; }
@@ -186,7 +186,7 @@
         .p-btn.primary { background: #8e44ad; color: #fff; border-color: #8e44ad; }
         .p-btn:hover { filter: brightness(0.93); }
 
-        .st-link.clutter-btn { background-color: #d35400; flex: 0 0 auto; padding: 8px 11px; }
+        .st-link.clutter-btn { background-color: #d35400; }
         .st-link.clutter-btn:hover { background-color: #ba4a00; }
 
         /* 📡 หน้าต่าง Modal วิเคราะห์ Clutter + AI */
@@ -238,7 +238,7 @@
             white-space: pre-wrap; overflow-x: auto; color: var(--text-main);
         }
 
-        .st-link.bite-btn { background-color: #0284c7; flex: 0 0 auto; padding: 8px 11px; }
+        .st-link.bite-btn { background-color: #0284c7; }
         .st-link.bite-btn:hover { background-color: #0369a1; }
         .st-link.bite-btn.bite-fault { background-color: #dc2626; animation: pillPulse 2s infinite; }
         .st-link.bite-btn.bite-warn { background-color: #d97706; }
