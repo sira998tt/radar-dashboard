@@ -231,6 +231,12 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .alert-chip:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
     }
     .alert-chip code {
       font-family: var(--mono);
@@ -420,6 +426,7 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
+      scroll-margin-top: 12px;
     }
 
     .toolbar {
@@ -436,6 +443,7 @@
     .filter-pills {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
     }
 
@@ -453,6 +461,23 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #0b1120;
+    }
+
+    .table-group-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: var(--pill);
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .table-group-badge:hover {
+      background: rgba(56, 189, 248, 0.24);
     }
 
     .search-input {
@@ -936,22 +961,22 @@
       <div class="trend-grid">
         <div class="chart-card">
           <div class="chart-title">
-            <span>TX VSWR</span>
-            <small>เกณฑ์เตือน &gt; 1.5</small>
+            <span id="chart1Title">TX VSWR</span>
+            <small id="chart1Sub">เกณฑ์เตือน &gt; 1.5</small>
           </div>
           <div class="chart-box"><canvas id="chartVswr"></canvas></div>
         </div>
         <div class="chart-card">
           <div class="chart-title">
-            <span>Magnetron Temp (hvps_mag_temp)</span>
-            <small>เกณฑ์เตือน &gt; 65°C</small>
+            <span id="chart2Title">Magnetron Temp (hvps_mag_temp)</span>
+            <small id="chart2Sub">เกณฑ์เตือน &gt; 65°C</small>
           </div>
           <div class="chart-box"><canvas id="chartMagTemp"></canvas></div>
         </div>
         <div class="chart-card">
           <div class="chart-title">
-            <span>อุณหภูมิระบบ (Tank / RX / TX Cab / Hotbox)</span>
-            <small>°C (ICT)</small>
+            <span id="chart3Title">อุณหภูมิระบบ (Tank / RX / TX Cab / Hotbox)</span>
+            <small id="chart3Sub">°C (ICT)</small>
           </div>
           <div class="chart-box"><canvas id="chartSysTemps"></canvas></div>
         </div>
@@ -970,13 +995,14 @@
     <section class="groups-grid" id="groupsGrid"></section>
 
     <!-- Sensor Table -->
-    <section class="panel">
+    <section class="panel" id="sensorTablePanel">
       <div class="toolbar">
         <div class="filter-pills" id="statusFilters">
           <button class="pill-btn active" data-filter="all">ทั้งหมด</button>
           <button class="pill-btn" data-filter="fault">เฉพาะ Fault</button>
           <button class="pill-btn" data-filter="ok">ปกติ</button>
           <button class="pill-btn" data-filter="ignored">ถูกยกเว้น</button>
+          <button id="tableGroupBadge" class="table-group-badge" title="แตะเพื่อล้างตัวกรองกลุ่ม"></button>
         </div>
         <input type="search" id="searchInput" class="search-input" placeholder="ค้นหาชื่อพารามิเตอร์หรือกลุ่ม..." />
       </div>
@@ -1055,7 +1081,6 @@
     </div>
   </div>
 
-
   <!-- Incidents Memory Modal (Phase 3) -->
   <div id="incidentsModal" class="modal-backdrop">
     <div class="modal modal-ai">
@@ -1089,6 +1114,7 @@
     // =========================================================================
     const RADAR_DATA_JSON_URL = "https://raw.githubusercontent.com/sira998tt/radar-dashboard/main/data.json";
     const REFRESH_SECONDS = 60;
+    const PREFERRED_SITE_ORDER = ["STP", "1997HAT"];
     let cachedTunnelBase = "";
 
     const GROUP_META = {
@@ -1109,7 +1135,41 @@
     let searchQuery = "";
     let timerLeft = REFRESH_SECONDS;
 
+    // Trend chart state
+    const trendCharts = {};
+    let initialTrendLoaded = false;
+    let trendRequestSeq = 0;
+    let lastTrendSeries = null;
+    let lastTrendSourceLabel = "";
+
     const $ = (id) => document.getElementById(id);
+
+    function scrollToSensorTable() {
+      const panel = $("sensorTablePanel") || document.querySelector(".panel");
+      if (panel) {
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function resetStatusFilterToAll() {
+      statusFilter = "all";
+      document.querySelectorAll("#statusFilters .pill-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.filter === "all");
+      });
+    }
+
+    function sortSiteCodes(codes) {
+      return [...codes].sort((a, b) => {
+        const ia = PREFERRED_SITE_ORDER.indexOf(a);
+        const ib = PREFERRED_SITE_ORDER.indexOf(b);
+        if (ia !== -1 || ib !== -1) {
+          if (ia === -1) return 1;
+          if (ib === -1) return -1;
+          return ia - ib;
+        }
+        return a.localeCompare(b);
+      });
+    }
 
     async function syncRadarTunnelUrl(force = false) {
       if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
@@ -1159,6 +1219,9 @@
       const t = theme === "light" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", t);
       $("themeBtn").textContent = t === "dark" ? "🌙" : "☀️";
+      if (lastTrendSeries) {
+        renderTrendCharts(lastTrendSeries, lastTrendSourceLabel);
+      }
     }
 
     // Theme handling (รองรับ ?theme=dark|light และซิงก์จากหน้าหลักผ่าน postMessage)
@@ -1183,6 +1246,7 @@
         selectedGroup = null;
         $("siteSelect").value = selectedSite;
         renderAll();
+        loadTrendFromArchive();
       } else if (event.data.type === "FORCE_REFRESH") {
         fetchData();
       }
@@ -1199,7 +1263,7 @@
       if (val) localStorage.setItem("bite_api_url", val);
       else localStorage.removeItem("bite_api_url");
       $("settingsModal").classList.remove("open");
-      fetchData();
+      fetchData().then(() => loadTrendFromArchive());
     });
 
     // Filters & Search
@@ -1217,11 +1281,14 @@
       renderTable();
     });
 
-    $("clearGroupBtn").addEventListener("click", () => {
+    function clearGroupSelection() {
       selectedGroup = null;
       renderGroups();
       renderTable();
-    });
+    }
+
+    $("clearGroupBtn").addEventListener("click", clearGroupSelection);
+    $("tableGroupBadge").addEventListener("click", clearGroupSelection);
 
     $("siteSelect").addEventListener("change", (e) => {
       selectedSite = e.target.value;
@@ -1247,7 +1314,6 @@
     }
 
     function formatDiagHtml(raw) {
-      // อนุญาตเฉพาะ <b> และ <code> ที่สร้างจาก bite_diagnostics.py
       let safe = escapeHtml(raw || "");
       safe = safe
         .replace(/&lt;b&gt;/gi, "<b>")
@@ -1278,7 +1344,7 @@
         appData = await res.json();
         $("metaTunnel").textContent = target.mode;
 
-        const siteCodes = Object.keys(appData.sites || {});
+        const siteCodes = sortSiteCodes(Object.keys(appData.sites || {}));
         if (!siteCodes.length) throw new Error("ไม่พบข้อมูลสถานีใน bite_latest.json");
 
         if (!selectedSite || !appData.sites[selectedSite]) {
@@ -1321,7 +1387,7 @@
       const warnList = Object.entries(site.warnings || {});
 
       // Meta bar
-      $("metaFile").textContent = appData.source_file || "-";
+      $("metaFile").textContent = site.source_file || appData.source_file || "-";
       $("metaSnapshot").textContent = site.last_snapshot_th || "-";
       $("metaAge").textContent = site.age_minutes != null ? `${site.age_minutes} นาทีที่แล้ว` : "-";
       $("metaUpdated").textContent = appData.updated_at_th || "-";
@@ -1345,7 +1411,7 @@
         pill.innerHTML = `<span class="dot"></span> ปกติทั้งหมด`;
       }
 
-      // Alerts Banner
+      // Alerts Banner (คลิกป้ายเพื่อกรองและเลื่อนลงตารางทันที)
       const activeFaults = allSensors.filter(s => s.faulted && !s.ignored);
       const alertsBox = $("alertsBox");
       if (activeFaults.length > 0 || warnList.length > 0) {
@@ -1358,21 +1424,33 @@
         const chips = [];
         for (const f of activeFaults) {
           chips.push(`
-            <div class="alert-chip">
+            <div class="alert-chip" data-group="${escapeHtml(f.group)}" data-name="${escapeHtml(f.name)}" title="แตะเพื่อเลื่อนไปดูในตาราง">
               <span class="badge fault">${escapeHtml(f.group.toUpperCase())}</span>
               <code>${escapeHtml(f.name)}</code>
               <span>= ${escapeHtml(f.value)}</span>
             </div>`);
         }
         for (const [name, w] of warnList) {
+          const grp = sensorMap[name]?.group || "";
           chips.push(`
-            <div class="alert-chip warn">
+            <div class="alert-chip warn" data-group="${escapeHtml(grp)}" data-name="${escapeHtml(name)}" title="แตะเพื่อเลื่อนไปดูในตาราง">
               <span class="badge warn">WARN</span>
               <span>${escapeHtml(w.label)}</span>
               <code>${escapeHtml(w.value)}${escapeHtml(w.unit)}</code>
             </div>`);
         }
         $("alertsList").innerHTML = chips.join("");
+        $("alertsList").querySelectorAll(".alert-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            selectedGroup = chip.dataset.group || null;
+            searchQuery = (chip.dataset.name || "").toLowerCase();
+            $("searchInput").value = chip.dataset.name || "";
+            resetStatusFilterToAll();
+            renderGroups();
+            renderTable();
+            scrollToSensorTable();
+          });
+        });
       } else {
         alertsBox.style.display = "none";
       }
@@ -1407,7 +1485,55 @@
         diagCard.style.display = "none";
       }
 
-      // KPI Strip
+      // KPI Strip (รองรับ Fallback สำหรับสถานีรุ่นต่างกัน เช่น STP vs 1997HAT)
+      const pwrCard = sensorMap.hvps_Fwd_Pwr_dBm
+        ? {
+            label: "HVPS Fwd Power",
+            val: `${fmtNum(sensorMap.hvps_Fwd_Pwr_dBm.value, 2)} dBm`,
+            sub: "hvps_Fwd_Pwr_dBm",
+            cls: site.warnings?.hvps_Fwd_Pwr_dBm ? "warn" : ""
+          }
+        : sensorMap.tx_power
+          ? {
+              label: "TX Power",
+              val: `${fmtNum(sensorMap.tx_power.value, 2)}`,
+              sub: sensorMap.tx_forward_pwr ? `tx_power (fwd: ${fmtNum(sensorMap.tx_forward_pwr.value, 1)})` : "tx_power",
+              cls: site.warnings?.tx_power ? "warn" : ""
+            }
+          : { label: "HVPS Fwd Power", val: "-", sub: "hvps_Fwd_Pwr_dBm", cls: "" };
+
+      const tankOrHvpsCard = sensorMap.hvps_tank_temp
+        ? {
+            label: "HVPS Tank Temp",
+            val: `${fmtNum(sensorMap.hvps_tank_temp.value, 1)} °C`,
+            sub: "hvps_tank_temp",
+            cls: site.warnings?.hvps_tank_temp ? "warn" : ""
+          }
+        : sensorMap.tx_hvps_v
+          ? {
+              label: "TX HVPS Voltage",
+              val: `${fmtNum(sensorMap.tx_hvps_v.value, 1)} V`,
+              sub: sensorMap.tx_cab_temp ? `tx_hvps_v | cab: ${fmtNum(sensorMap.tx_cab_temp.value, 1)}°C` : "tx_hvps_v",
+              cls: site.warnings?.tx_hvps_v ? "warn" : ""
+            }
+          : sensorMap.tx_cab_temp
+            ? {
+                label: "TX Cab Temp",
+                val: `${fmtNum(sensorMap.tx_cab_temp.value, 1)} °C`,
+                sub: "tx_cab_temp",
+                cls: site.warnings?.tx_cab_temp ? "warn" : ""
+              }
+            : { label: "HVPS Tank Temp", val: "-", sub: "hvps_tank_temp", cls: "" };
+
+      const rxTempObj = sensorMap.rx_temp || sensorMap.rx_enclosure_temp;
+      const rxHumObj = sensorMap.rx_humidity || sensorMap.rx_enclosure_humidity;
+      const rxTempName = sensorMap.rx_temp ? "rx_temp" : (sensorMap.rx_enclosure_temp ? "rx_enclosure_temp" : "rx_temp");
+      const rxHumName = sensorMap.rx_humidity ? "rx_humidity" : (sensorMap.rx_enclosure_humidity ? "rx_enclosure_humidity" : "rx_humidity");
+      const rxWarn = Boolean(
+        site.warnings?.rx_temp || site.warnings?.rx_humidity ||
+        site.warnings?.rx_enclosure_temp || site.warnings?.rx_enclosure_humidity
+      );
+
       const kpis = [
         {
           label: "Active Faults",
@@ -1418,28 +1544,22 @@
         {
           label: "TX VSWR",
           val: sensorMap.tx_vswr ? fmtNum(sensorMap.tx_vswr.value, 3) : "-",
-          sub: "tx_vswr",
+          sub: (sensorMap.tx_standby && Number(sensorMap.tx_standby.value) === 1 && sensorMap.tx_radiate && Number(sensorMap.tx_radiate.value) === 0)
+            ? "tx_vswr (Standby)"
+            : "tx_vswr",
           cls: site.warnings?.tx_vswr ? "warn" : ""
         },
-        {
-          label: "HVPS Fwd Power",
-          val: sensorMap.hvps_Fwd_Pwr_dBm ? `${fmtNum(sensorMap.hvps_Fwd_Pwr_dBm.value, 2)} dBm` : "-",
-          sub: "hvps_Fwd_Pwr_dBm",
-          cls: site.warnings?.hvps_Fwd_Pwr_dBm ? "warn" : ""
-        },
-        {
-          label: "HVPS Tank Temp",
-          val: sensorMap.hvps_tank_temp ? `${fmtNum(sensorMap.hvps_tank_temp.value, 1)} °C` : "-",
-          sub: "hvps_tank_temp",
-          cls: site.warnings?.hvps_tank_temp ? "warn" : ""
-        },
+        pwrCard,
+        tankOrHvpsCard,
         {
           label: "RX Temp / Hum",
-          val: (sensorMap.rx_temp && sensorMap.rx_humidity)
-            ? `${fmtNum(sensorMap.rx_temp.value, 1)}°C / ${fmtNum(sensorMap.rx_humidity.value, 0)}%`
-            : "-",
-          sub: "rx_temp / rx_humidity",
-          cls: (site.warnings?.rx_temp || site.warnings?.rx_humidity) ? "warn" : ""
+          val: (rxTempObj && rxHumObj)
+            ? `${fmtNum(rxTempObj.value, 1)}°C / ${fmtNum(rxHumObj.value, 0)}%`
+            : rxTempObj
+              ? `${fmtNum(rxTempObj.value, 1)}°C`
+              : "-",
+          sub: `${rxTempName} / ${rxHumName}`,
+          cls: rxWarn ? "warn" : ""
         },
       ];
 
@@ -1466,6 +1586,15 @@
       entries.sort((a, b) => (b.faults - a.faults) || a.grp.localeCompare(b.grp));
       $("clearGroupBtn").style.display = selectedGroup ? "inline-flex" : "none";
 
+      const tblBadge = $("tableGroupBadge");
+      if (selectedGroup) {
+        const activeMeta = GROUP_META[selectedGroup] || { title: selectedGroup.toUpperCase() };
+        tblBadge.style.display = "inline-flex";
+        tblBadge.textContent = `กลุ่ม: ${activeMeta.title} ✕`;
+      } else {
+        tblBadge.style.display = "none";
+      }
+
       $("groupsGrid").innerHTML = entries.map(e => {
         const meta = GROUP_META[e.grp] || { title: e.grp.toUpperCase(), desc: "BITE Group" };
         const badgeHtml = e.faults > 0
@@ -1491,9 +1620,17 @@
       document.querySelectorAll(".group-card").forEach(card => {
         card.addEventListener("click", () => {
           const g = card.dataset.group;
-          selectedGroup = (selectedGroup === g) ? null : g;
+          const isSelecting = selectedGroup !== g;
+          selectedGroup = isSelecting ? g : null;
+          if (isSelecting && searchQuery) {
+            searchQuery = "";
+            $("searchInput").value = "";
+          }
           renderGroups();
           renderTable();
+          if (isSelecting) {
+            scrollToSensorTable();
+          }
         });
       });
     }
@@ -1748,6 +1885,7 @@
       if (e.key === "Escape") {
         closeBiteAiModal();
         $("settingsModal").classList.remove("open");
+        $("incidentsModal").classList.remove("open");
       }
     });
 
@@ -1923,30 +2061,27 @@
     });
     $("saveIncBtn").addEventListener("click", saveIncidentNote);
 
-        // Countdown loop
-    setInterval(() => {
-      timerLeft -= 1;
-      if (timerLeft <= 0) {
-        fetchData();
-      }
-      $("countdown").textContent = `${timerLeft}s`;
-    }, 1000);
-
-    initTheme();
-    fetchData();
-    loadTrendFromArchive();
-
     // =========================================================================
     // HISTORICAL TREND CHARTS (_bitelogs CSV)
     // =========================================================================
-    const trendCharts = {};
-
     function defaultUtcDateStr() {
       const now = new Date();
       const y = now.getUTCFullYear();
       const m = String(now.getUTCMonth() + 1).padStart(2, "0");
       const d = String(now.getUTCDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function clearTrendCharts() {
+      lastTrendSeries = null;
+      lastTrendSourceLabel = "";
+      for (const id of ["chartVswr", "chartMagTemp", "chartSysTemps"]) {
+        if (trendCharts[id]) {
+          trendCharts[id].destroy();
+          delete trendCharts[id];
+        }
+      }
+      $("trendPointsCount").textContent = "-";
     }
 
     function parseCsvLine(line) {
@@ -1981,8 +2116,11 @@
       const wanted = new Set([
         "tx_vswr",
         "hvps_mag_temp",
+        "tx_hvps_v",
+        "tx_power",
         "hvps_tank_temp",
         "rx_temp",
+        "rx_enclosure_temp",
         "tx_cab_temp",
         "tx_hotbox_temp",
       ]);
@@ -2020,7 +2158,7 @@
       return series;
     }
 
-    function upsertLineChart(canvasId, datasets, yMin, yMax) {
+    function upsertLineChart(canvasId, labels, datasets, yMin, yMax) {
       const ctx = $(canvasId);
       if (!ctx || typeof Chart === "undefined") return;
       if (trendCharts[canvasId]) {
@@ -2032,7 +2170,7 @@
 
       trendCharts[canvasId] = new Chart(ctx, {
         type: "line",
-        data: { datasets },
+        data: { labels, datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -2060,81 +2198,151 @@
     }
 
     function renderTrendCharts(series, sourceLabel) {
+      lastTrendSeries = series;
+      lastTrendSourceLabel = sourceLabel;
+
       const vswrPts = series.tx_vswr || [];
       const magPts = series.hvps_mag_temp || [];
+      const hvpsVPts = series.tx_hvps_v || [];
+      const txPwrPts = series.tx_power || [];
       const tankPts = series.hvps_tank_temp || [];
       const rxPts = series.rx_temp || [];
+      const rxEncPts = series.rx_enclosure_temp || [];
       const cabPts = series.tx_cab_temp || [];
       const hotPts = series.tx_hotbox_temp || [];
 
+      // 1) TX VSWR: ปลดล็อก yMin เป็น 0 เมื่อมีค่าต่ำกว่า 0.8 (เช่นโหมด Standby)
       const vswrLabels = vswrPts.map(p => p.x);
-      upsertLineChart("chartVswr", [
+      const hasLowVswr = vswrPts.some(p => p.y < 0.8);
+      upsertLineChart("chartVswr", vswrLabels, [
         {
-          label: "tx_vswr",
+          label: vswrPts.length ? "tx_vswr" : "tx_vswr (ไม่มีข้อมูล)",
           data: vswrPts.map(p => p.y),
           borderColor: "#38bdf8",
           backgroundColor: "rgba(56,189,248,0.15)",
           borderWidth: 2,
-          pointRadius: 0,
+          pointRadius: vswrPts.length <= 20 ? 3 : 0,
           tension: 0.2,
         },
-        {
+        ...(vswrLabels.length ? [{
           label: "Limit 1.5",
           data: vswrLabels.map(() => 1.5),
           borderColor: "#ef4444",
           borderDash: [5, 5],
           borderWidth: 1.5,
           pointRadius: 0,
-        }
-      ], 0.8, undefined);
-      if (trendCharts.chartVswr) trendCharts.chartVswr.data.labels = vswrLabels;
-      trendCharts.chartVswr?.update();
+        }] : [])
+      ], hasLowVswr ? 0 : 0.8, undefined);
 
-      const magLabels = magPts.map(p => p.x);
-      upsertLineChart("chartMagTemp", [
-        {
-          label: "hvps_mag_temp (°C)",
-          data: magPts.map(p => p.y),
-          borderColor: "#f59e0b",
-          backgroundColor: "rgba(245,158,11,0.15)",
-          borderWidth: 2,
-          pointRadius: 0,
-          tension: 0.2,
-        },
-        {
-          label: "Limit 65°C",
-          data: magLabels.map(() => 65),
-          borderColor: "#ef4444",
-          borderDash: [5, 5],
-          borderWidth: 1.5,
-          pointRadius: 0,
-        }
-      ], undefined, undefined);
-      if (trendCharts.chartMagTemp) trendCharts.chartMagTemp.data.labels = magLabels;
-      trendCharts.chartMagTemp?.update();
+      // 2) Magnetron Temp หรือสลับเป็น TX HVPS Voltage / TX Power อัตโนมัติสำหรับสถานีที่ไม่มีกลุ่ม HVPS
+      let chart2Pts = [];
+      if (magPts.length) {
+        chart2Pts = magPts;
+        $("chart2Title").textContent = "Magnetron Temp (hvps_mag_temp)";
+        $("chart2Sub").textContent = "เกณฑ์เตือน > 65°C";
+        const magLabels = magPts.map(p => p.x);
+        upsertLineChart("chartMagTemp", magLabels, [
+          {
+            label: "hvps_mag_temp (°C)",
+            data: magPts.map(p => p.y),
+            borderColor: "#f59e0b",
+            backgroundColor: "rgba(245,158,11,0.15)",
+            borderWidth: 2,
+            pointRadius: magPts.length <= 20 ? 3 : 0,
+            tension: 0.2,
+          },
+          {
+            label: "Limit 65°C",
+            data: magLabels.map(() => 65),
+            borderColor: "#ef4444",
+            borderDash: [5, 5],
+            borderWidth: 1.5,
+            pointRadius: 0,
+          }
+        ], undefined, undefined);
+      } else if (hvpsVPts.length) {
+        chart2Pts = hvpsVPts;
+        $("chart2Title").textContent = "TX HVPS Voltage (tx_hvps_v)";
+        $("chart2Sub").textContent = "Volt (ICT)";
+        upsertLineChart("chartMagTemp", hvpsVPts.map(p => p.x), [
+          {
+            label: "tx_hvps_v (V)",
+            data: hvpsVPts.map(p => p.y),
+            borderColor: "#f59e0b",
+            backgroundColor: "rgba(245,158,11,0.15)",
+            borderWidth: 2,
+            pointRadius: hvpsVPts.length <= 20 ? 3 : 0,
+            tension: 0.2,
+          }
+        ], undefined, undefined);
+      } else if (txPwrPts.length) {
+        chart2Pts = txPwrPts;
+        $("chart2Title").textContent = "TX Power (tx_power)";
+        $("chart2Sub").textContent = "ICT";
+        upsertLineChart("chartMagTemp", txPwrPts.map(p => p.x), [
+          {
+            label: "tx_power",
+            data: txPwrPts.map(p => p.y),
+            borderColor: "#f59e0b",
+            backgroundColor: "rgba(245,158,11,0.15)",
+            borderWidth: 2,
+            pointRadius: txPwrPts.length <= 20 ? 3 : 0,
+            tension: 0.2,
+          }
+        ], undefined, undefined);
+      } else {
+        $("chart2Title").textContent = "Magnetron Temp / HVPS";
+        $("chart2Sub").textContent = "-";
+        upsertLineChart("chartMagTemp", [], [
+          { label: "ไม่มีเซ็นเซอร์นี้ในสถานี", data: [], borderColor: "#64748b" }
+        ], undefined, undefined);
+      }
 
-      const tempBase = tankPts.length >= rxPts.length ? tankPts : rxPts;
-      const tempLabels = tempBase.map(p => p.x);
-      upsertLineChart("chartSysTemps", [
-        { label: "hvps_tank_temp", data: tankPts.map(p => p.y), borderColor: "#fb923c", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
-        { label: "rx_temp", data: rxPts.map(p => p.y), borderColor: "#22c55e", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
-        { label: "tx_cab_temp", data: cabPts.map(p => p.y), borderColor: "#a78bfa", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
-        { label: "tx_hotbox_temp", data: hotPts.map(p => p.y), borderColor: "#f43f5e", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
-      ], undefined, undefined);
-      if (trendCharts.chartSysTemps) trendCharts.chartSysTemps.data.labels = tempLabels;
-      trendCharts.chartSysTemps?.update();
+      // 3) อุณหภูมิระบบ: รวมทุกเซ็นเซอร์อุณหภูมิที่มีจริง (รองรับทั้ง rx_temp และ rx_enclosure_temp)
+      const allTempSets = [
+        { label: "hvps_tank_temp",    pts: tankPts,  color: "#fb923c" },
+        { label: "rx_temp",           pts: rxPts,    color: "#22c55e" },
+        { label: "rx_enclosure_temp", pts: rxEncPts, color: "#10b981" },
+        { label: "tx_cab_temp",       pts: cabPts,   color: "#a78bfa" },
+        { label: "tx_hotbox_temp",    pts: hotPts,   color: "#f43f5e" },
+      ].filter(s => s.pts.length > 0);
 
-      const totalPts = vswrPts.length + magPts.length + tankPts.length + rxPts.length + cabPts.length + hotPts.length;
+      const labelSet = new Set();
+      allTempSets.forEach(s => s.pts.forEach(p => labelSet.add(p.x)));
+      const tempLabels = Array.from(labelSet).sort();
+
+      const tempDatasets = allTempSets.length
+        ? allTempSets.map(s => {
+            const byTime = new Map(s.pts.map(p => [p.x, p.y]));
+            return {
+              label: s.label,
+              data: tempLabels.map(t => (byTime.has(t) ? byTime.get(t) : null)),
+              borderColor: s.color,
+              borderWidth: 1.8,
+              pointRadius: s.pts.length <= 20 ? 3 : 0,
+              spanGaps: true,
+              tension: 0.2,
+            };
+          })
+        : [{ label: "ไม่มีข้อมูลอุณหภูมิในไฟล์นี้", data: [], borderColor: "#64748b" }];
+
+      upsertLineChart("chartSysTemps", tempLabels, tempDatasets, undefined, undefined);
+
+      const totalPts = vswrPts.length + chart2Pts.length + allTempSets.reduce((sum, s) => sum + s.pts.length, 0);
       $("trendStatusText").textContent = `แหล่งข้อมูล: ${sourceLabel}`;
       $("trendPointsCount").textContent = `จุดข้อมูลรวม ${totalPts.toLocaleString()} จุด`;
     }
 
     async function loadTrendFromArchive() {
+      const seq = ++trendRequestSeq;
       const dateVal = ($("trendDateInput").value || defaultUtcDateStr()).replace(/-/g, "");
       const site = selectedSite || requestedSite || "STP";
+      clearTrendCharts();
       $("trendStatusText").textContent = `กำลังโหลด ${site}/${dateVal}.csv จาก _bitelogs...`;
 
-      const tunnelBase = await syncRadarTunnelUrl();
+      const tunnelBase = await resolveApiBaseUrl();
+      if (seq !== trendRequestSeq) return;
+
       const candidates = [];
       if (tunnelBase) {
         candidates.push(`${tunnelBase}/api/bite/archive/${encodeURIComponent(site)}/${dateVal}.csv`);
@@ -2145,8 +2353,10 @@
       for (const url of candidates) {
         try {
           const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}_t=${Date.now()}`, { cache: "no-store" });
+          if (seq !== trendRequestSeq) return;
           if (!res.ok) continue;
           const text = await res.text();
+          if (seq !== trendRequestSeq) return;
           const series = parseBiteHistoryCsv(text, site);
           if (series) {
             renderTrendCharts(series, `${site}/${dateVal}.csv`);
@@ -2154,6 +2364,7 @@
           }
         } catch (e) {}
       }
+      if (seq !== trendRequestSeq) return;
       $("trendStatusText").textContent = `ยังเปิด ${site}/${dateVal}.csv ผ่าน API ไม่ได้ — กด "📂 เลือก CSV" เพื่อเปิดไฟล์จาก _bitelogs ได้ทันที`;
     }
 
@@ -2167,7 +2378,26 @@
       if (series) {
         renderTrendCharts(series, file.name);
       } else {
+        clearTrendCharts();
         $("trendStatusText").textContent = `ไฟล์ ${file.name} มีรูปแบบคอลัมน์ไม่ตรงกับ BITE CSV`;
+      }
+    });
+
+    // Countdown loop
+    setInterval(() => {
+      timerLeft -= 1;
+      if (timerLeft <= 0) {
+        fetchData();
+      }
+      $("countdown").textContent = `${timerLeft}s`;
+    }, 1000);
+
+    // Boot: รอ fetchData() ตั้งค่า selectedSite เสร็จก่อนแล้วค่อยโหลดกราฟครั้งแรก
+    initTheme();
+    fetchData().then(() => {
+      if (!initialTrendLoaded) {
+        initialTrendLoaded = true;
+        loadTrendFromArchive();
       }
     });
   </script>
