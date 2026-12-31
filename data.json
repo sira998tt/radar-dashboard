@@ -1,5 +1,5 @@
 {
-  "last_update": "31/12/2026 12:29:33",
+  "last_update": "31/12/2026 12:46:10",
   "archive_base_url": "https://radar-api.20261950.xyz",
   "recent_events": [
     "🟢 หาดใหญ่ (HQ Loop) กลับมาปกติ (11:22 น.)",
@@ -48,7 +48,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/stp/stpHQloop.gif",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "NRT",
@@ -57,7 +57,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "NRT_HQ",
@@ -66,7 +66,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrt240_HQ_latest.jpg",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "NRT_LOOP",
@@ -75,7 +75,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtloop.gif",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "NRT_HQ_LOOP",
@@ -84,7 +84,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/nrt/nrtHQloop.gif",
-      "delay_mins": 3
+      "delay_mins": 6
     },
     {
       "id": "HYI",
@@ -165,7 +165,7 @@
       "status": "online",
       "warning_detail": "",
       "url": "https://weather.tmd.go.th/cmp/cmp240_latest.jpg",
-      "delay_mins": 6
+      "delay_mins": 9
     },
     {
       "id": "CMP_HQ",
